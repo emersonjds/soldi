@@ -124,9 +124,13 @@ test("Economia do ano lists each month's saving and opens it on Mês, unclipped 
 
   // The server's São Paulo calendar, not the runner's clock.
   const today = serverToday();
-  const [year, month] = today.split("-").map(Number);
-  const previous = month === 1 ? `${year - 1}-12` : `${year}-${String(month - 1).padStart(2, "0")}`;
-  expect((await page.request.patch("/api/settings", { data: { opening_date: `${previous}-01` } })).ok()).toBe(true);
+  const monthBefore = (yearMonth: string) => {
+    const [year, month] = yearMonth.split("-").map(Number);
+    return month === 1 ? `${year - 1}-12` : `${year}-${String(month - 1).padStart(2, "0")}`;
+  };
+  const previous = monthBefore(today.slice(0, 7));
+  const earlier = monthBefore(previous);
+  expect((await page.request.patch("/api/settings", { data: { opening_date: `${earlier}-01` } })).ok()).toBe(true);
 
   const categories: { id: string; kind: string; is_savings: boolean; parent_id: string | null }[] = await (
     await page.request.get("/api/categories")
@@ -140,6 +144,8 @@ test("Economia do ano lists each month's saving and opens it on Mês, unclipped 
   }
   await post({ date: today, amount: "12345.67", kind: "bill", category_id: economia?.id });
   await post({ date: `${previous}-10`, amount: "5000.00", kind: "bill", category_id: economia?.id });
+  // D58: the 5.200 resgate needs the 200 already guarded before the previous month.
+  await post({ date: `${earlier}-10`, amount: "200.00", kind: "bill", category_id: economia?.id });
   const resgate = await page.request.post(`/api/cofrinhos/${economia?.id}/withdraw`, {
     data: { date: `${previous}-20`, amount: "5200.00" },
   });

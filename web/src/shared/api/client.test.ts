@@ -63,6 +63,12 @@ describe("api results", () => {
     expect(problemMessage(refused)).toBe(
       "Esse cofrinho foi excluído; os movimentos dele não podem mais ser alterados.",
     );
+    expect(problemMessage(new ApiError(422, "Short.", [], "urn:soldi:error:insufficient-cofrinho"))).toBe(
+      "Esse cofrinho ficaria negativo. Exclua ou diminua o resgate antes.",
+    );
+    expect(problemMessage(new ApiError(422, "Future.", [], "urn:soldi:error:future-resgate"))).toBe(
+      "O resgate não pode ter data futura.",
+    );
     expect(problemMessage(new ApiError(422, "Locked.", [], "urn:soldi:error:kind-locked"))).toBe(
       "O tipo dessa categoria não pode mudar.",
     );

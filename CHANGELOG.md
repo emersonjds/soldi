@@ -7,6 +7,19 @@ versions. This file covers the server and the web app together.
 
 ## [Unreleased]
 
+## 0.80.0
+
+> Headline: a cofrinho holds only what is already in it
+
+### Server
+- A cofrinho's balance counts deposits and resgates up to today; future deposits of a repeat or a conta fixa show as planned, never in the balance, the progress, Meta batida, the total or the Resgatar limit (SOL-192, D58).
+- A resgate is dated today or earlier (`future-resgate`) and is checked against the cofrinho's balance on every day from its date to today.
+- No write leaves a cofrinho below zero on any day: editing, moving or deleting a deposit, raising a resgate, Não paguei, the period wipe, turning an entry into a conta fixa and moving the opening date later are refused with `insufficient-cofrinho` when they would; a cofrinho already negative from old data still takes deposits and fixes (SOL-191).
+- Pagar and Excluir cofrinho take their locks in the same order as every other write, so they no longer deadlock with a concurrent resgate or deposit.
+
+### Web
+- The resgate date picker stops at today, and the new refusals read "O resgate não pode ter data futura." and "Esse cofrinho ficaria negativo. Exclua ou diminua o resgate antes."
+
 ## 0.79.1
 
 > Headline: a deleted cofrinho leaves no trace
