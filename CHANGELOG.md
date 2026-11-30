@@ -7,6 +7,19 @@ versions. This file covers the server and the web app together.
 
 ## [Unreleased]
 
+## 0.79.1
+
+> Headline: a deleted cofrinho leaves no trace
+
+### Server
+- Deleting an empty cofrinho now erases its deposits and resgates in the same transaction, so the pair no longer stays in the planilha, the month view or the ledger. Today's balance is unchanged; past days between a deposit and its resgate show the money back in the balance (SOL-190, D57).
+- A cofrinho that a live conta fixa saves into, or that holds a payment of one, can no longer be deleted (`cofrinho-has-bill`); deleting the conta fixa first unblocks it, so no paid month turns back into Venceu.
+- The delete locks the cofrinho and the entries before checking the balance, closing the window where a deposit landing mid-delete stayed inside a deleted cofrinho; an open series no longer grows into a cofrinho erased under it.
+- Migration 0034 clears the movements of cofrinhos deleted before this release when they net to zero and hold no payment of a live conta fixa.
+
+### Web
+- Deleting a cofrinho blocked by a conta fixa says "Exclua a conta fixa que guarda neste cofrinho antes de excluí-lo."; in Ajustes › Categorias the undo toast for a cofrinho says "Guardados e resgates saem da planilha."
+
 ## 0.79.0
 
 > Headline: each planilha month ends with a total
