@@ -47,6 +47,12 @@ const deletedTitle = (parent?: Category) => {
   return parent.is_savings ? "Cofrinho excluído" : "Subcategoria excluída";
 };
 
+const deletedDescription = (children: number, parent?: Category) => {
+  if (parent?.is_savings) return "Guardados e resgates saem da planilha.";
+  if (children === 0) return "Lançamentos continuam com a categoria.";
+  return `${subcategories(children)} também; lançamentos continuam com a categoria.`;
+};
+
 type ListProps = { kind: Kind; onKindChange: (kind: Kind) => void };
 
 /** Ajustes › Categorias: a tab per kind and a card per group; every create and edit opens `CategorySheet`. */
@@ -89,10 +95,7 @@ export const CategoryList = ({ kind, onKindChange }: ListProps) => {
       });
     };
     toast(deletedTitle(parent), {
-      description:
-        children.length > 0
-          ? `${subcategories(children.length)} também; lançamentos continuam com a categoria.`
-          : "Lançamentos continuam com a categoria.",
+      description: deletedDescription(children.length, parent),
       duration: 5000,
       action: {
         label: "Desfazer",

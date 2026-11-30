@@ -8,7 +8,7 @@ use super::repo::{CategoryChange, NewCategory};
 use super::{domain, repo};
 use crate::error::AppError;
 use crate::extract::CurrentUser;
-use crate::{cofrinhos, settings};
+use crate::{cofrinhos, settings, transactions};
 
 /// D43: the account's active card group; with none, an active top-level `bill` named `Cartão` is
 /// taken over, or `Cartão` is created.
@@ -271,23 +271,32 @@ pub async fn fit_group_color(
 }
 
 pub async fn archive(pool: &PgPool, user: &CurrentUser, id: Uuid) -> Result<(), AppError> {
-    let mut conn = pool.acquire().await?;
-    let category = active(&mut conn, user, id).await?;
+    let mut tx = pool.begin().await?;
+    let category = active(&mut tx, user, id).await?;
     domain::check_not_savings(&category)?;
     let parent = match category.parent_id {
-        Some(parent_id) => repo::find_active(&mut conn, user.id, parent_id).await?,
+        Some(parent_id) => repo::find_active(&mut tx, user.id, parent_id).await?,
         None => None,
     };
-    // ponytail: checked then archived without a lock; an entry landing in between stays inside.
+    // D57: a deleted cofrinho takes its deposits and resgates with it, under the entry lock.
     if domain::is_cofrinho_parent(parent.as_ref()) {
-        let opening = settings::repo::find(&mut conn, user.id).await?.opening_date;
-        let balance = cofrinhos::repo::balance(&mut conn, user.id, id, opening).await?;
+        let opening = settings::repo::find(&mut tx, user.id).await?.opening_date;
+        // Row then entry lock, as `transactions::service::create` takes them.
+        repo::find_active_locked(&mut tx, user.id, id)
+            .await?
+            .ok_or(AppError::NotFound)?;
+        transactions::repo::lock_entries(&mut tx, user.id).await?;
+        let balance = cofrinhos::repo::balance(&mut tx, user.id, id, opening).await?;
         cofrinhos::domain::check_empty(balance)?;
+        let has_bill = cofrinhos::repo::has_bill(&mut tx, user.id, id).await?;
+        cofrinhos::domain::check_no_bill(has_bill)?;
+        cofrinhos::repo::delete_movements(&mut tx, user.id, id).await?;
     }
-    match repo::archive(&mut conn, user.id, id).await? {
-        true => Ok(()),
-        false => Err(AppError::NotFound),
+    if !repo::archive(&mut tx, user.id, id).await? {
+        return Err(AppError::NotFound);
     }
+    tx.commit().await?;
+    Ok(())
 }
 
 pub async fn pins(pool: &PgPool, user: &CurrentUser) -> Result<CategoryPins, AppError> {

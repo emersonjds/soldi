@@ -407,6 +407,25 @@ describe("Ajustes › Categorias", () => {
       await waitFor(() => expect(sent(requests, "DELETE")).toHaveLength(1));
     });
 
+    it("says to change the conta fixa first when one still saves into the cofrinho", async () => {
+      setSearch("k=bill");
+      open({
+        [`DELETE /api/categories/${RESERVA.id}`]: {
+          status: 422,
+          body: { ...problem(422, "No."), type: "urn:soldi:error:cofrinho-has-bill" },
+        },
+      });
+
+      await archive("Reserva");
+      await screen.findByText("Cofrinho excluído");
+      expect(screen.getByText("Guardados e resgates saem da planilha.")).toBeInTheDocument();
+      act(() => vi.advanceTimersByTime(6000));
+
+      expect(
+        await screen.findByText("Exclua a conta fixa que guarda neste cofrinho antes de excluí-lo."),
+      ).toBeInTheDocument();
+    });
+
     it("says to take the money out first when a cofrinho still holds some", async () => {
       setSearch("k=bill");
       open({
