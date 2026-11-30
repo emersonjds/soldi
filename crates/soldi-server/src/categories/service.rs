@@ -8,7 +8,6 @@ use super::repo::{CategoryChange, NewCategory};
 use super::{domain, repo};
 use crate::error::AppError;
 use crate::extract::CurrentUser;
-use crate::months::domain::first_of;
 use crate::{cofrinhos, settings, transactions};
 
 /// D43: the account's active card group; with none, an active top-level `bill` named `Cartão` is
@@ -282,11 +281,14 @@ pub async fn archive(pool: &PgPool, user: &CurrentUser, id: Uuid) -> Result<(), 
     // D57: a deleted cofrinho takes its deposits and resgates with it, under the entry lock.
     if domain::is_cofrinho_parent(parent.as_ref()) {
         let opening = settings::repo::find(&mut tx, user.id).await?.opening_date;
+        // Row then entry lock, as `transactions::service::create` takes them.
+        repo::find_active_locked(&mut tx, user.id, id)
+            .await?
+            .ok_or(AppError::NotFound)?;
         transactions::repo::lock_entries(&mut tx, user.id).await?;
         let balance = cofrinhos::repo::balance(&mut tx, user.id, id, opening).await?;
         cofrinhos::domain::check_empty(balance)?;
-        let this_month = first_of(crate::today_sao_paulo());
-        let has_bill = cofrinhos::repo::has_bill(&mut tx, user.id, id, this_month).await?;
+        let has_bill = cofrinhos::repo::has_bill(&mut tx, user.id, id).await?;
         cofrinhos::domain::check_no_bill(has_bill)?;
         cofrinhos::repo::delete_movements(&mut tx, user.id, id).await?;
     }

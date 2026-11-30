@@ -109,7 +109,7 @@ pub fn check_no_bill(has_bill: bool) -> Result<(), AppError> {
     if has_bill {
         return Err(AppError::rule(
             "cofrinho-has-bill",
-            "End or change the conta fixa that saves into this cofrinho first.",
+            "Delete the conta fixa that saves into this cofrinho first.",
         ));
     }
     Ok(())

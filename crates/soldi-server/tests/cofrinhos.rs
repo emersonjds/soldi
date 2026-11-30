@@ -910,10 +910,19 @@ async fn deleting_a_cofrinho_erases_its_deposit_and_resgate_and_keeps_the_balanc
         )
         .await;
     assert_eq!(status, StatusCode::CREATED);
-    let before = day_balance(&user, &today).await;
+    let tomorrow = today.parse::<NaiveDate>().unwrap().succ_opt().unwrap();
+    let tomorrow = tomorrow.to_string();
     deposit(&user, &today, &reserva, "300").await;
-    withdraw(&user, &reserva, json!({ "date": today, "amount": "300" })).await;
+    let (status, resgate) = withdraw(
+        &user,
+        &reserva,
+        json!({ "date": tomorrow, "amount": "300" }),
+    )
+    .await;
+    assert_eq!(status, StatusCode::CREATED, "{resgate}");
     assert_eq!(count(&user).await, 3);
+    assert_eq!(day_balance(&user, &today).await, "700.00");
+    let resgate_day = day_balance(&user, &tomorrow).await;
 
     assert_eq!(
         user.delete(&format!("/api/categories/{reserva}")).await.0,
@@ -922,7 +931,127 @@ async fn deleting_a_cofrinho_erases_its_deposit_and_resgate_and_keeps_the_balanc
 
     assert_eq!(amounts(&user, &today[..7]).await, ["1000.00"]);
     assert_eq!(count(&user).await, 1);
-    assert_eq!(day_balance(&user, &today).await, before);
+    assert_eq!(day_balance(&user, &today).await, "1000.00");
+    assert_eq!(day_balance(&user, &tomorrow).await, resgate_day);
+}
+
+#[sqlx::test]
+async fn a_re_pointed_conta_fixa_with_payments_in_the_cofrinho_blocks_until_it_is_deleted(
+    pool: PgPool,
+) {
+    let Setup {
+        user,
+        today,
+        reserva,
+        ..
+    } = setup(pool).await;
+    let (status, bill) = user
+        .post(
+            "/api/bills",
+            json!({ "name": "Guardar", "amount": "200", "due_day": not_due_today(&today),
+                    "category_id": reserva }),
+        )
+        .await;
+    assert_eq!(status, StatusCode::CREATED, "{bill}");
+    let uri = format!("/api/bills/{}", bill["id"].as_str().unwrap());
+    let (status, paid) = user
+        .post(&format!("{uri}/pay"), json!({ "date": today }))
+        .await;
+    assert_eq!(status, StatusCode::CREATED, "{paid}");
+    withdraw(&user, &reserva, json!({ "date": today, "amount": "200" })).await;
+    let aluguel = user.category_id("Aluguel").await;
+    let (status, moved) = user.patch(&uri, json!({ "category_id": aluguel })).await;
+    assert_eq!(status, StatusCode::OK, "{moved}");
+
+    let (status, problem) = user.delete(&format!("/api/categories/{reserva}")).await;
+
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "{problem}");
+    assert_eq!(problem["type"], "urn:soldi:error:cofrinho-has-bill");
+    assert_eq!(count(&user).await, 2);
+
+    assert_eq!(user.delete(&uri).await.0, StatusCode::NO_CONTENT);
+    assert_eq!(
+        user.delete(&format!("/api/categories/{reserva}")).await.0,
+        StatusCode::NO_CONTENT
+    );
+
+    assert_eq!(count(&user).await, 0);
+    let (_, month) = user.get(&format!("/api/months/{}", &today[..7])).await;
+    assert!(
+        month["bills_of_month"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .all(|row| row["bill_id"] != bill["id"]),
+        "{month}"
+    );
+}
+
+#[sqlx::test]
+async fn an_open_series_whose_newest_member_the_delete_erases_gets_no_new_members(pool: PgPool) {
+    let Setup {
+        user,
+        today,
+        viagem,
+        ..
+    } = setup(pool.clone()).await;
+    let market = user.category_id("Mercado").await;
+    let (status, fixo) = user
+        .post(
+            "/api/transactions",
+            json!({ "date": today, "amount": "30", "kind": "daily", "category_id": market,
+                    "open_ended": true }),
+        )
+        .await;
+    assert_eq!(status, StatusCode::CREATED, "{fixo}");
+    // Two members behind the horizon, as once the clock moves, the newest in the cofrinho; no
+    // open series lands in a cofrinho through the API today, so SQL puts it there.
+    let user_id: Uuid = sqlx::query_scalar(
+        "DELETE FROM transactions
+         WHERE series_id = $1::uuid AND date > $2::date + interval '1 month' RETURNING user_id",
+    )
+    .bind(fixo["series"]["id"].as_str().unwrap())
+    .bind(&today)
+    .fetch_all(&pool)
+    .await
+    .unwrap()[0];
+    sqlx::query(
+        "UPDATE transactions SET kind = 'bill', category_id = $1::uuid
+         WHERE user_id = $2 AND date > $3::date",
+    )
+    .bind(&viagem)
+    .bind(user_id)
+    .bind(&today)
+    .execute(&pool)
+    .await
+    .unwrap();
+    let mut delete = pool.begin().await.unwrap();
+    sqlx::query("SELECT pg_advisory_xact_lock(hashtextextended('entries:' || $1::text, 0))")
+        .bind(user_id.to_string())
+        .execute(&mut *delete)
+        .await
+        .unwrap();
+    sqlx::query("DELETE FROM transactions WHERE category_id = $1::uuid")
+        .bind(&viagem)
+        .execute(&mut *delete)
+        .await
+        .unwrap();
+    sqlx::query("UPDATE categories SET archived_at = now() WHERE id = $1::uuid")
+        .bind(&viagem)
+        .execute(&mut *delete)
+        .await
+        .unwrap();
+
+    let read = common::behind(&pool, delete, 1, amounts(&user, &today[..7])).await;
+
+    assert_eq!(read, ["30.00"]);
+    let in_cofrinho: i64 =
+        sqlx::query_scalar("SELECT count(*) FROM transactions WHERE category_id = $1::uuid")
+            .bind(&viagem)
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    assert_eq!((in_cofrinho, count(&user).await), (0, json!(1)));
 }
 
 #[sqlx::test]
@@ -959,7 +1088,7 @@ async fn a_conta_fixa_on_the_cofrinho_blocks_the_delete(pool: PgPool) {
 }
 
 #[sqlx::test]
-async fn a_finished_parcelada_on_the_cofrinho_does_not_block_the_delete(pool: PgPool) {
+async fn a_finished_parcelada_on_the_cofrinho_still_blocks_the_delete(pool: PgPool) {
     let Setup {
         user,
         today,
@@ -982,10 +1111,10 @@ async fn a_finished_parcelada_on_the_cofrinho_does_not_block_the_delete(pool: Pg
         .await
         .unwrap();
 
-    assert_eq!(
-        user.delete(&format!("/api/categories/{reserva}")).await.0,
-        StatusCode::NO_CONTENT
-    );
+    let (status, problem) = user.delete(&format!("/api/categories/{reserva}")).await;
+
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "{problem}");
+    assert_eq!(problem["type"], "urn:soldi:error:cofrinho-has-bill");
 }
 
 #[sqlx::test]

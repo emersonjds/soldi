@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT EXISTS (SELECT 1 FROM recurring_bills b\n           WHERE b.user_id = $1 AND b.archived_at IS NULL\n             AND (b.category_id = $2\n                  OR EXISTS (SELECT 1 FROM transactions t\n                             WHERE t.user_id = $1 AND t.recurring_bill_id = b.id\n                               AND t.category_id = $2))) AS \"exists!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "exists!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "0536c2765c855e44b9af6a61ea47d3d3f42587a6b8b4efe4fa3e22c6fca13cce"
+}
