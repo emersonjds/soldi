@@ -1342,7 +1342,7 @@ async fn an_archived_daily_subcategory_does_not_keep_its_bill_group_in_daily(poo
 }
 
 #[sqlx::test]
-async fn p4_a_cofrinho_keeps_a_note_and_loses_it_outside_economia(pool: PgPool) {
+async fn p4_a_cofrinho_keeps_its_note_when_a_move_out_of_economia_is_refused(pool: PgPool) {
     let user = TestApp::signed_in(pool, "ana@example.com").await;
     let bia = user.another_user("bia@example.com").await;
     let economia = user.category_id("Economia").await;

@@ -691,6 +691,14 @@ describe("CategorySheet", () => {
       });
     });
 
+    it("keeps an existing cofrinho inside Economia, with no parent to pick", async () => {
+      open({ kind: "bill", category: RESERVA }, cofrinhos());
+
+      const sheet = await sheetNamed("Editar cofrinho");
+      await waitFor(() => expect(within(sheet).getByLabelText("Meta")).toHaveValue("10.000,00"));
+      expect(within(sheet).queryByLabelText("Dentro de")).not.toBeInTheDocument();
+    });
+
     it("edits one with its goal filled in and clears the deadline", async () => {
       const { requests } = open(
         { kind: "bill", category: RESERVA },
