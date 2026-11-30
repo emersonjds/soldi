@@ -66,7 +66,7 @@ soldi/
     openapi.json             committed contract; `pnpm gen:api` regenerates src/shared/api/schema.d.ts
   compose.yaml               PostgreSQL 16 for dev and tests
   Dockerfile                 multi-stage: pnpm build (web/out) + cargo build --release
-  railway.toml
+  .railway/railway.ts        Railway Infrastructure as Code (partial "soldi"); `railway config plan|apply`
   docs/specs/                this file, decisions.md, cards/SOL-<n>.md
   docs/design/               stitch-prompt.md, design tokens, screenshots
   .claude/                   CLAUDE.md and agents
