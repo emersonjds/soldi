@@ -1,7 +1,7 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 
 import { expectNoClipped } from "./clipped";
-import { requireServer } from "./server";
+import { requireServer, today as serverToday, test } from "./server";
 
 const signUp = async (page: Page) => {
   await page.setViewportSize({ width: 375, height: 812 });
@@ -66,7 +66,7 @@ test("Meu ano sums the year from the sidebar at 1440 and the Economia pair at 37
   await requireServer(request);
   test.setTimeout(90_000);
   // The server's São Paulo calendar, not the runner's clock.
-  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
+  const today = serverToday();
   test.skip(today.slice(5, 7) === "01", "January opens last year by default.");
 
   await signUp(page);

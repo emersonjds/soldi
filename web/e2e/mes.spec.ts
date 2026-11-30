@@ -1,7 +1,7 @@
-import { expect, type Locator, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 
 import { expectNoClipped } from "./clipped";
-import { dueDay, requireServer } from "./server";
+import { requireServer, today as serverToday, test } from "./server";
 
 const SHOTS = process.env.E2E_SHOTS;
 
@@ -40,7 +40,7 @@ test("a bill from onboarding shows under Contas a pagar, pays from the round che
   request,
 }) => {
   await requireServer(request);
-  const day = dueDay(new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date()), 28);
+  const day = 28;
 
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/criar-conta");
@@ -332,7 +332,7 @@ test("Mês follows the mobile frame's order at 375, a stack and a 2-column rail 
   await requireServer(request);
   await signUp(page, "flow", { name: "Aluguel", amount: "1.600,00", day: "28" });
 
-  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
+  const today = serverToday();
   const categories: { id: string; kind: string }[] = await (await page.request.get("/api/categories")).json();
   const daily = categories.find((category) => category.kind === "daily");
   const created = await page.request.post("/api/transactions", {
@@ -398,7 +398,7 @@ test("Contas a pagar groups the month by kind with the paid count, pays and undo
   await page.getByRole("dialog", { name: "Lançar" }).getByRole("button", { name: "Fechar" }).click();
 
   // The server's São Paulo calendar, not the runner's clock.
-  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
+  const today = serverToday();
   const categories: { id: string; kind: string; is_savings: boolean }[] = await (
     await page.request.get("/api/categories")
   ).json();
@@ -501,7 +501,7 @@ test("Lançamentos shows the whole month and splits Contas fixas from Valor vari
   await page.getByRole("dialog", { name: "Lançar" }).getByRole("button", { name: "Fechar" }).click();
 
   // The server's São Paulo calendar, not the runner's clock.
-  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
+  const today = serverToday();
   const api = page.request;
   expect((await api.patch("/api/settings", { data: { opening_date: `${today.slice(0, 7)}-01` } })).ok()).toBe(true);
   const categories: { id: string; kind: string; is_savings: boolean }[] = await (
@@ -582,7 +582,7 @@ test("Contas a pagar and Lançamentos collapse from their chevron and stay that 
   await page.getByRole("button", { name: "Pular" }).click();
   await page.getByRole("dialog", { name: "Lançar" }).getByRole("button", { name: "Fechar" }).click();
 
-  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
+  const today = serverToday();
   const api = page.request;
   const categories: { id: string; kind: string; is_savings: boolean }[] = await (
     await api.get("/api/categories")
@@ -602,7 +602,7 @@ test("Contas a pagar and Lançamentos collapse from their chevron and stay that 
         data: {
           name: "Internet da casa de praia em Ubatuba SP",
           amount: "99999.99",
-          due_day: dueDay(today, 28),
+          due_day: 28,
           category_id: bill?.id,
         },
       })

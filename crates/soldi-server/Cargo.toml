@@ -6,6 +6,10 @@ rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 
+[features]
+# Lets SOLDI_TODAY fake the calendar day for e2e runs; never enabled in the release image.
+test-clock = []
+
 [dependencies]
 soldi-types = { workspace = true, features = ["sqlx"] }
 axum.workspace = true

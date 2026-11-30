@@ -1,11 +1,10 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 
 import { expectNoClipped } from "./clipped";
-import { requireServer } from "./server";
+import { requireServer, today as serverToday, test } from "./server";
 
 /** `[year, month, day]` of today in the server's São Paulo calendar. */
-const today = () =>
-  new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date()).split("-").map(Number);
+const today = () => serverToday().split("-").map(Number);
 
 /** `YYYY-MM` `offset` months from today's. */
 const monthFromNow = (offset: number) => {

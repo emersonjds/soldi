@@ -1,7 +1,7 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 
 import { expectNoClipped } from "./clipped";
-import { requireServer } from "./server";
+import { requireServer, today as serverToday, test } from "./server";
 
 /** Scrolls to the end and returns how far the lowest piece of content inside `main` sits below the tab bar's top. */
 const overlap = (page: Page) =>
@@ -19,8 +19,7 @@ const overlap = (page: Page) =>
 
 /** Fills every list the shell's pages show: a launch in each category and eight cofrinhos. */
 const seed = async (page: Page) => {
-  const now = new Date();
-  const today = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((part) => String(part).padStart(2, "0"));
+  const today = serverToday().split("-");
   const categories: { id: string; kind: string; is_savings: boolean; parent_id: string | null }[] = await (
     await page.request.get("/api/categories")
   ).json();

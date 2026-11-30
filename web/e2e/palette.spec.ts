@@ -1,7 +1,7 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 
 import { expectNoClipped } from "./clipped";
-import { requireServer } from "./server";
+import { requireServer, test } from "./server";
 
 test("the picked palette sticks across reloads and colors the Mês hero (SOL-184)", async ({ page, request }) => {
   await requireServer(request);

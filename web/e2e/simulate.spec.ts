@@ -1,14 +1,12 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 
 import { expectNoClipped } from "./clipped";
-import { requireServer } from "./server";
+import { requireServer, test, today } from "./server";
 
 /** `YYYY-MM` of the month `offset` months from now. */
 const monthFrom = (offset: number) => {
-  const date = new Date();
-  date.setDate(1);
-  date.setMonth(date.getMonth() + offset);
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+  const [year, month] = today().split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1 + offset, 1)).toISOString().slice(0, 7);
 };
 
 test("Lançar a Conta Parcelado 3x pays this month's parcela and leaves the next two in Contas a pagar (SOL-162)", async ({

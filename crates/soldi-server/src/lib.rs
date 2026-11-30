@@ -192,9 +192,18 @@ async fn not_found() -> AppError {
     AppError::NotFound
 }
 
-/// The calendar day in São Paulo (D13).
+/// The calendar day in São Paulo (D13); with the `test-clock` feature, `SOLDI_TODAY` when valid (SOL-187).
 pub fn today_sao_paulo() -> chrono::NaiveDate {
+    #[cfg(feature = "test-clock")]
+    if let Some(day) = fake_today(std::env::var("SOLDI_TODAY").ok().as_deref()) {
+        return day;
+    }
     sao_paulo_date(chrono::Utc::now())
+}
+
+#[cfg(feature = "test-clock")]
+fn fake_today(value: Option<&str>) -> Option<chrono::NaiveDate> {
+    chrono::NaiveDate::parse_from_str(value?, "%Y-%m-%d").ok()
 }
 
 fn sao_paulo_date(at: chrono::DateTime<chrono::Utc>) -> chrono::NaiveDate {
@@ -205,6 +214,38 @@ fn sao_paulo_date(at: chrono::DateTime<chrono::Utc>) -> chrono::NaiveDate {
 #[cfg(test)]
 mod tests {
     use super::sao_paulo_date;
+
+    #[cfg(feature = "test-clock")]
+    #[test]
+    fn soldi_today_fakes_the_day_only_when_it_is_a_valid_date() {
+        use super::fake_today;
+
+        assert_eq!(
+            fake_today(Some("2026-11-16")).map(|day| day.to_string()),
+            Some("2026-11-16".into())
+        );
+        assert_eq!(fake_today(Some("2026-02-30")), None);
+        assert_eq!(fake_today(Some("16/11/2026")), None);
+        assert_eq!(fake_today(None), None);
+    }
+
+    #[cfg(not(feature = "test-clock"))]
+    #[test]
+    fn the_default_build_ignores_soldi_today() {
+        let status = std::process::Command::new(std::env::current_exe().unwrap())
+            .args(["--exact", "tests::reads_the_real_day", "--ignored"])
+            .env("SOLDI_TODAY", "2000-01-01")
+            .status()
+            .unwrap();
+
+        assert!(status.success());
+    }
+
+    #[test]
+    #[ignore = "run by the_default_build_ignores_soldi_today with SOLDI_TODAY set"]
+    fn reads_the_real_day() {
+        assert_eq!(super::today_sao_paulo(), sao_paulo_date(chrono::Utc::now()));
+    }
 
     #[test]
     fn the_day_turns_at_midnight_in_sao_paulo() {

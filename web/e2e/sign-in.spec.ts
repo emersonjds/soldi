@@ -1,4 +1,6 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+
+import { test } from "./server";
 
 test("the sign-in page renders", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });

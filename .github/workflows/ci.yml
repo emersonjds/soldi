@@ -127,6 +127,8 @@ jobs:
     env:
       DATABASE_URL: postgres://soldi:soldi@localhost:5441/soldi
       SQLX_OFFLINE: "true"
+      # SOL-187: a fixed mid-month weekday for the server (SOLDI_TODAY) and the browser (page.clock).
+      E2E_TODAY: "2026-11-16"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Skip until web/playwright.config.ts exists
@@ -162,11 +164,11 @@ jobs:
           done
           echo "::warning::Chromium system libraries could not be installed; running with the image's own"
       - if: steps.suite.outputs.present == 'true'
-        run: cargo build -p soldi-server
+        run: cargo build -p soldi-server --features test-clock
       - if: steps.suite.outputs.present == 'true'
         name: Start the server with the web export
         run: |
-          PORT=8089 SOLDI_PUBLIC_URL=http://localhost:8089 SOLDI_WEB_DIR=web/out SOLDI_IP_LIMITS=off target/debug/soldi-server > server.log 2>&1 &
+          SOLDI_TODAY=$E2E_TODAY PORT=8089 SOLDI_PUBLIC_URL=http://localhost:8089 SOLDI_WEB_DIR=web/out SOLDI_IP_LIMITS=off target/debug/soldi-server > server.log 2>&1 &
           for _ in $(seq 60); do curl -sf http://127.0.0.1:8089/api/health && exit 0; sleep 1; done
           cat server.log
           exit 1
