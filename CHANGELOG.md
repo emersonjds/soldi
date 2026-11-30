@@ -7,6 +7,16 @@ versions. This file covers the server and the web app together.
 
 ## [Unreleased]
 
+## 0.80.1
+
+> Headline: a cofrinho stays in Economia
+
+### Server
+- A cofrinho can no longer move to another group or become a group (`cofrinho-stays`), so its deposits keep counting as Guardado and its delete keeps its guards; a category that already has entries can no longer move under Economia (`category-has-entries`), so its history stays Gastos (SOL-193, D59).
+
+### Web
+- Editing a cofrinho no longer offers a parent; the new refusals read "Um cofrinho fica sempre em Economia." and "Essa categoria já tem lançamentos. Crie um cofrinho novo em Economia."
+
 ## 0.80.0
 
 > Headline: a cofrinho holds only what is already in it
