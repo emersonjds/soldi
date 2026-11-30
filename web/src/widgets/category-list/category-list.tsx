@@ -53,11 +53,6 @@ const deletedDescription = (children: number, parent?: Category) => {
   return `${subcategories(children)} também; lançamentos continuam com a categoria.`;
 };
 
-const REFUSALS = [
-  ["cofrinho-not-empty", "Resgate tudo antes de excluir."],
-  ["cofrinho-has-bill", "Troque ou encerre essa conta fixa antes de excluir o cofrinho."],
-] as const;
-
 type ListProps = { kind: Kind; onKindChange: (kind: Kind) => void };
 
 /** Ajustes › Categorias: a tab per kind and a card per group; every create and edit opens `CategorySheet`. */
@@ -92,9 +87,9 @@ export const CategoryList = ({ kind, onKindChange }: ListProps) => {
         onError: (error) => {
           restore(ids);
           toast.error(
-            REFUSALS.find(([type]) => hasProblem(error, type))?.[1] ??
-              problemMessage(error) ??
-              "Não foi possível excluir a categoria.",
+            hasProblem(error, "cofrinho-not-empty")
+              ? "Resgate tudo antes de excluir."
+              : (problemMessage(error) ?? "Não foi possível excluir a categoria."),
           );
         },
       });
