@@ -1,6 +1,6 @@
 use chrono::{Datelike, NaiveDate};
 use rust_decimal::{Decimal, RoundingStrategy};
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 
 use soldi_types::cofrinhos::{Cofrinho, Cofrinhos, NextContribution};
 use uuid::Uuid;
@@ -85,11 +85,48 @@ pub fn cofrinhos(
     }
 }
 
-pub fn check_withdraw(balance: Decimal, amount: Decimal) -> Result<(), AppError> {
-    if amount > balance {
+/// D58 (B3): the lowest running balance over the days from `opening` to `today`, zero before any
+/// movement; `days` are `(date, signed amount)` rows in any order.
+pub fn lowest(days: &[(NaiveDate, Decimal)], opening: NaiveDate, today: NaiveDate) -> Decimal {
+    let mut by_day: BTreeMap<NaiveDate, Decimal> = BTreeMap::new();
+    for (date, amount) in days
+        .iter()
+        .filter(|(date, _)| (opening..=today).contains(date))
+    {
+        *by_day.entry(*date).or_default() += amount;
+    }
+    by_day
+        .values()
+        .scan(Decimal::ZERO, |running, amount| {
+            *running += amount;
+            Some(*running)
+        })
+        .fold(Decimal::ZERO, Decimal::min)
+}
+
+/// D58 (B5): refuses when a cofrinho's lowest day falls below zero and below its lowest before.
+pub fn check_never_negative(
+    before: &HashMap<Uuid, Decimal>,
+    after: &HashMap<Uuid, Decimal>,
+) -> Result<(), AppError> {
+    let worse = after.iter().any(|(id, low)| {
+        *low < Decimal::ZERO && *low < before.get(id).copied().unwrap_or(Decimal::ZERO)
+    });
+    if worse {
         return Err(AppError::rule(
             "insufficient-cofrinho",
-            "The amount is more than the cofrinho holds.",
+            "The cofrinho would hold less than nothing on some day.",
+        ));
+    }
+    Ok(())
+}
+
+/// D58 (B2).
+pub fn check_resgate_date(date: NaiveDate, today: NaiveDate) -> Result<(), AppError> {
+    if date > today {
+        return Err(AppError::rule(
+            "future-resgate",
+            "A resgate is dated today or earlier.",
         ));
     }
     Ok(())
@@ -158,7 +195,6 @@ mod tests {
     #[test]
     fn deposits_500_and_a_resgate_of_200_leave_300_at_three_percent() {
         let balance = money("500") - money("200");
-        assert!(check_withdraw(money("500"), money("200")).is_ok());
 
         let reserva = cofrinho(
             row(
@@ -249,13 +285,66 @@ mod tests {
     }
 
     #[test]
-    fn a_resgate_above_the_balance_and_archiving_with_money_are_refused() {
-        assert_eq!(
-            slug(check_withdraw(money("300"), money("300.01"))),
-            "insufficient-cofrinho"
-        );
-        assert!(check_withdraw(money("300"), money("300")).is_ok());
+    fn archiving_with_money_and_a_resgate_dated_after_today_are_refused() {
         assert_eq!(slug(check_empty(money("0.01"))), "cofrinho-not-empty");
         assert!(check_empty(money("0")).is_ok());
+        let today = date("2026-11-30");
+        assert_eq!(
+            slug(check_resgate_date(date("2026-12-01"), today)),
+            "future-resgate"
+        );
+        assert!(check_resgate_date(today, today).is_ok());
+    }
+
+    #[test]
+    fn d58_the_lowest_day_nets_each_day_from_the_opening_to_today() {
+        let opening = date("2026-11-01");
+        let today = date("2026-11-30");
+        let rows = [
+            (date("2026-11-10"), money("500")),
+            (date("2026-11-05"), money("-300")),
+            (date("2026-11-10"), money("-100")),
+            (date("2026-10-31"), money("-50")),
+            (date("2026-12-01"), money("-900")),
+        ];
+
+        assert_eq!(lowest(&rows, opening, today), money("-300"));
+        assert_eq!(lowest(&rows[..1], opening, today), money("0"));
+        let same_day = [
+            (date("2026-11-10"), money("-500")),
+            (date("2026-11-10"), money("500")),
+        ];
+        assert_eq!(lowest(&same_day, opening, today), money("0"));
+        let spent_later = [
+            (date("2026-11-02"), money("500")),
+            (date("2026-11-20"), money("-600")),
+        ];
+        assert_eq!(lowest(&spent_later, opening, today), money("-100"));
+        assert_eq!(lowest(&[], opening, today), money("0"));
+    }
+
+    #[test]
+    fn d58_a_write_is_refused_only_below_zero_and_below_the_lowest_day_before() {
+        let (reserva, viagem) = (Uuid::from_u128(1), Uuid::from_u128(2));
+        let days = |rows: &[(Uuid, &str)]| -> HashMap<Uuid, Decimal> {
+            rows.iter().map(|(id, low)| (*id, money(low))).collect()
+        };
+        let check = |before: &[(Uuid, &str)], after: &[(Uuid, &str)]| {
+            check_never_negative(&days(before), &days(after))
+        };
+
+        assert!(check(&[(reserva, "0")], &[(reserva, "0")]).is_ok());
+        assert!(check(&[(reserva, "0")], &[]).is_ok());
+        assert_eq!(
+            slug(check(&[(reserva, "0")], &[(reserva, "-0.01")])),
+            "insufficient-cofrinho"
+        );
+        assert_eq!(slug(check(&[], &[(viagem, "-1")])), "insufficient-cofrinho");
+        assert!(check(&[(reserva, "-400")], &[(reserva, "-300")]).is_ok());
+        assert!(check(&[(reserva, "-400"), (viagem, "0")], &[(reserva, "-400")]).is_ok());
+        assert_eq!(
+            slug(check(&[(reserva, "-400")], &[(reserva, "-400.01")])),
+            "insufficient-cofrinho"
+        );
     }
 }

@@ -439,6 +439,17 @@ describe("Cofrinhos", () => {
       expect(within(again).queryByRole("button", { name: "Confirmar resgate" })).not.toBeInTheDocument();
     });
 
+    it("never lets a resgate be dated after today", async () => {
+      open();
+
+      await userEvent.click(within(await region("Reserva")).getByRole("button", { name: "Resgatar de Reserva" }));
+      const sheet = await screen.findByRole("dialog", { name: "Reserva" });
+      await userEvent.click(within(sheet).getByRole("button", { name: /^Outra data/ }));
+
+      expect(await screen.findByRole("button", { name: "sexta-feira, 6 de novembro de 2026" })).toBeDisabled();
+      expect(screen.getByRole("button", { name: /quinta-feira, 5 de novembro de 2026/ })).toBeEnabled();
+    });
+
     it("offers only Guardar primeiro valor and the menu on an empty cofrinho", async () => {
       open(items([COFRINHO_RESERVA, EMPTY_VIAGEM]));
 
