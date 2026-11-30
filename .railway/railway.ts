@@ -16,7 +16,8 @@ export default defineRailway(() => {
     healthcheck: "/api/health",
     healthcheckTimeout: 120,
     replicas: { sfo: 1 },
-    deploy: { restartPolicyType: "ON_FAILURE", restartPolicyMaxRetries: 5 },
+    // Railway stores the default restart policy (ON_FAILURE) as null; declaring it leaves a permanent plan diff.
+    deploy: { restartPolicyMaxRetries: 5 },
     domains: ["getsoldi.app", "www.getsoldi.app"],
   });
 
