@@ -57,7 +57,7 @@ const PROBLEMS: [slug: string, message: string][] = [
   ["kind-locked", "O tipo dessa categoria não pode mudar."],
   ["duplicate-name", "Já existe uma categoria com esse nome no outro tipo."],
   ["category-has-bills", "Uma conta fixa usa essa categoria. Arquive a conta antes de mudar para Diário."],
-  ["cofrinho-has-bill", "Troque ou encerre essa conta fixa antes de excluir o cofrinho."],
+  ["cofrinho-has-bill", "Exclua a conta fixa que guarda neste cofrinho antes de excluí-lo."],
   ["fatura-paid", "Essa fatura já foi paga."],
   ["series-shared-month", "Esta série tem dois lançamentos no mesmo mês. Exclua um deles e tente de novo."],
   ["quota", "Sua conta chegou ao limite de 50.000 lançamentos."],

@@ -765,7 +765,7 @@ describe("Cofrinhos", () => {
       act(() => vi.advanceTimersByTime(6000));
 
       expect(
-        await screen.findByText("Troque ou encerre essa conta fixa antes de excluir o cofrinho."),
+        await screen.findByText("Exclua a conta fixa que guarda neste cofrinho antes de excluí-lo."),
       ).toBeInTheDocument();
       expect(await region("Viagem")).toBeInTheDocument();
     });
