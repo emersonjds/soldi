@@ -1,6 +1,6 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 
-import { requireServer } from "./server";
+import { requireServer, test } from "./server";
 
 const PASSWORD = "uma-senha-bem-longa";
 

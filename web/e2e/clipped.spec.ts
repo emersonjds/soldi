@@ -1,6 +1,7 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 
 import { expectNoClipped } from "./clipped";
+import { test } from "./server";
 
 const number = "R$ 1.234.567,89";
 

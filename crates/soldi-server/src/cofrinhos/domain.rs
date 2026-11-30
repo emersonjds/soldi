@@ -105,6 +105,16 @@ pub fn check_empty(balance: Decimal) -> Result<(), AppError> {
     Ok(())
 }
 
+pub fn check_no_bill(has_bill: bool) -> Result<(), AppError> {
+    if has_bill {
+        return Err(AppError::rule(
+            "cofrinho-has-bill",
+            "Delete the conta fixa that saves into this cofrinho first.",
+        ));
+    }
+    Ok(())
+}
+
 pub fn not_a_cofrinho() -> AppError {
     AppError::rule(
         "not-a-cofrinho",

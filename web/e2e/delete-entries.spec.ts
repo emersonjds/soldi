@@ -1,6 +1,6 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 
-import { requireServer } from "./server";
+import { requireServer, today as serverToday, test } from "./server";
 
 test("deleting this month's entries empties the ledger and the preview", async ({ page, request }) => {
   await requireServer(request);
@@ -19,9 +19,8 @@ test("deleting this month's entries empties the ledger and the preview", async (
   await page.getByRole("button", { name: "Pular" }).click();
   await page.getByRole("dialog", { name: "Lançar" }).getByRole("button", { name: "Fechar" }).click();
 
-  const now = new Date();
-  const month = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-  const today = `${month}-${String(now.getDate()).padStart(2, "0")}`;
+  const today = serverToday();
+  const month = today.slice(0, 7);
   const categories: { id: string; kind: string }[] = await (await page.request.get("/api/categories")).json();
   const daily = categories.find((category) => category.kind === "daily");
   for (const amount of ["10.00", "20.00"]) {

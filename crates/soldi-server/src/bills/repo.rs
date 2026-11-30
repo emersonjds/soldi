@@ -96,8 +96,8 @@ pub async fn insert(
         Bill,
         r#"INSERT INTO recurring_bills
              (user_id, name, amount, due_day, category_id, closing_day, installments, last_month,
-              variable)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+              variable, active_since, auto_paid_through)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $10::date - 1)
          RETURNING id, category_id, name, amount, due_day,
                    (last_month IS NULL OR installments IS NOT NULL) AS "active!", closing_day,
                    last_month, installments, variable"#,
@@ -109,7 +109,8 @@ pub async fn insert(
         bill.closing_day,
         bill.installments,
         bill.last_month,
-        bill.variable
+        bill.variable,
+        crate::today_sao_paulo()
     )
     .fetch_one(&mut *conn)
     .await
@@ -130,10 +131,10 @@ pub async fn update(
         r#"UPDATE recurring_bills
          SET name = $3, amount = $4, due_day = $5, category_id = $6, closing_day = $7,
              last_month = $8, installments = $10, variable = $11,
-             active_since = CASE WHEN $9 THEN (now() AT TIME ZONE 'America/Sao_Paulo')::date
+             active_since = CASE WHEN $9 THEN $12::date
                                  ELSE active_since END,
              auto_paid_through = CASE WHEN $9 OR (variable AND NOT $11)
-                 THEN LEAST(auto_paid_through, (now() AT TIME ZONE 'America/Sao_Paulo')::date - 1)
+                 THEN LEAST(auto_paid_through, $12::date - 1)
                  ELSE auto_paid_through END,
              updated_at = now()
          WHERE user_id = $1 AND id = $2 AND archived_at IS NULL
@@ -150,7 +151,8 @@ pub async fn update(
         last_month,
         restart,
         bill.installments,
-        bill.variable
+        bill.variable,
+        crate::today_sao_paulo()
     )
     .fetch_optional(&mut *conn)
     .await
@@ -240,16 +242,19 @@ pub async fn insert_all(
     let variables: Vec<bool> = bills.iter().map(|bill| bill.variable).collect();
     sqlx::query!(
         "INSERT INTO recurring_bills
-           (user_id, name, amount, due_day, category_id, closing_day, variable)
-         SELECT $1, * FROM UNNEST($2::text[], $3::numeric[], $4::smallint[], $5::uuid[],
-                                  $6::smallint[], $7::boolean[])",
+           (user_id, name, amount, due_day, category_id, closing_day, variable, active_since,
+            auto_paid_through)
+         SELECT $1, *, $8::date, $8::date - 1
+         FROM UNNEST($2::text[], $3::numeric[], $4::smallint[], $5::uuid[], $6::smallint[],
+                     $7::boolean[])",
         user_id,
         &names as &[&str],
         &amounts as &[Option<rust_decimal::Decimal>],
         &due_days,
         &category_ids,
         &closing_days as &[Option<i16>],
-        &variables
+        &variables,
+        crate::today_sao_paulo()
     )
     .execute(&mut *conn)
     .await?;

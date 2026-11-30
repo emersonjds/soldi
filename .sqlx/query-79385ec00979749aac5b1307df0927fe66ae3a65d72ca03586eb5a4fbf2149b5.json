@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "INSERT INTO recurring_bills\n             (user_id, name, amount, due_day, category_id, closing_day, installments, last_month,\n              variable)\n         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)\n         RETURNING id, category_id, name, amount, due_day,\n                   (last_month IS NULL OR installments IS NOT NULL) AS \"active!\", closing_day,\n                   last_month, installments, variable",
+  "query": "INSERT INTO recurring_bills\n             (user_id, name, amount, due_day, category_id, closing_day, installments, last_month,\n              variable, active_since, auto_paid_through)\n         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $10::date - 1)\n         RETURNING id, category_id, name, amount, due_day,\n                   (last_month IS NULL OR installments IS NOT NULL) AS \"active!\", closing_day,\n                   last_month, installments, variable",
   "describe": {
     "columns": [
       {
@@ -119,7 +119,8 @@
         "Int2",
         "Int2",
         "Date",
-        "Bool"
+        "Bool",
+        "Date"
       ]
     },
     "nullable": [
@@ -135,5 +136,5 @@
       false
     ]
   },
-  "hash": "b0cb27d9e05879f618918187336c4a8d269c72b8e9c5689fbc6ee01588679ff7"
+  "hash": "79385ec00979749aac5b1307df0927fe66ae3a65d72ca03586eb5a4fbf2149b5"
 }

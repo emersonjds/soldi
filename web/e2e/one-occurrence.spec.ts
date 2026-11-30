@@ -1,7 +1,7 @@
-import { expect, type Locator, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 
 import { expectNoClipped } from "./clipped";
-import { requireServer } from "./server";
+import { requireServer, today as serverToday, test } from "./server";
 
 const MONTHS = [
   "janeiro",
@@ -40,7 +40,7 @@ test("one month of a conta gets its own amount or is skipped, from Contas a paga
   await requireServer(request);
   test.setTimeout(120_000);
   // The server's São Paulo calendar, not the runner's clock; two months ahead nothing is paid or owed yet.
-  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
+  const today = serverToday();
   const monthFrom = (offset: number) =>
     new Date(Date.UTC(Number(today.slice(0, 4)), Number(today.slice(5, 7)) - 1 + offset, 1)).toISOString().slice(0, 7);
   const month = monthFrom(2);

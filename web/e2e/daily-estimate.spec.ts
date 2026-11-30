@@ -1,7 +1,7 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 
 import { expectNoClipped } from "./clipped";
-import { requireServer } from "./server";
+import { requireServer, today as serverToday, test } from "./server";
 
 const WIDTHS = [375, 1024, 1280, 1440];
 
@@ -50,7 +50,7 @@ const tallEnough = async (page: Page, ...names: (string | RegExp)[]) => {
 
 /** The server's São Paulo calendar, not the runner's clock. */
 const calendar = () => {
-  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
+  const today = serverToday();
   const [year, month, day] = today.split("-").map(Number);
   const tomorrow = new Date(Date.UTC(year, month - 1, day + 1)).toISOString().slice(0, 10);
   return { today, tomorrow, month: tomorrow.slice(0, 7) };

@@ -1,7 +1,7 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 
 import { expectNoClipped } from "./clipped";
-import { requireServer } from "./server";
+import { requireServer, today as serverToday, test } from "./server";
 
 /** Tables of the planilha whose whole width sits inside its scroller. */
 const monthsInView = (page: Page) =>
@@ -58,7 +58,7 @@ test("Lançamentos switches to the planilha, remembers it, shows a day's entries
   await page.getByRole("button", { name: "Pular" }).click();
   await page.getByRole("dialog", { name: "Lançar" }).getByRole("button", { name: "Fechar" }).click();
 
-  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
+  const today = serverToday();
   const categories: { id: string; kind: string }[] = await (await page.request.get("/api/categories")).json();
   const daily = categories.find((each) => each.kind === "daily");
   expect(

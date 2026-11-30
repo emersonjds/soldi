@@ -1,6 +1,6 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 
-import { requireServer } from "./server";
+import { requireServer, test } from "./server";
 
 test("a new user picks Euro right after sign-up and sees the month in euros", async ({ page, request }) => {
   await requireServer(request);

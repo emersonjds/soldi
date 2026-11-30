@@ -28,9 +28,11 @@ impl TestApp {
     /// D55: a bill registered in a test never pays itself on its registration day, whatever the
     /// day of the month; tests of auto-pay set the watermark themselves.
     pub async fn signed_in(pool: PgPool, email: &str) -> Self {
-        sqlx::query(
-            "ALTER TABLE recurring_bills ALTER COLUMN auto_paid_through
-             SET DEFAULT ((now() AT TIME ZONE 'America/Sao_Paulo')::date)",
+        sqlx::raw_sql(
+            "CREATE OR REPLACE FUNCTION registration_day_paid() RETURNS trigger LANGUAGE plpgsql
+               AS $$ BEGIN NEW.auto_paid_through := NEW.active_since; RETURN NEW; END $$;
+             CREATE OR REPLACE TRIGGER registration_day_paid BEFORE INSERT ON recurring_bills
+               FOR EACH ROW EXECUTE FUNCTION registration_day_paid();",
         )
         .execute(&pool)
         .await

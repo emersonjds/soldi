@@ -1,4 +1,6 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
+
+import { test, today } from "./server";
 
 // Runs against production after each release (.github/workflows/smoke.yml); the normal suite skips it.
 test.skip(process.env.SMOKE !== "1", "Production smoke: set SMOKE=1, SMOKE_EMAIL and SMOKE_PASSWORD.");
@@ -20,10 +22,7 @@ const MONTHS = [
 
 /** `YYYY-MM` and its switcher label, `offset` months from today's in São Paulo. */
 const monthFromNow = (offset: number) => {
-  const [year, month] = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" })
-    .format(new Date())
-    .split("-")
-    .map(Number);
+  const [year, month] = today().split("-").map(Number);
   const date = new Date(Date.UTC(year, month - 1 + offset, 1));
   return { key: date.toISOString().slice(0, 7), label: `${MONTHS[date.getUTCMonth()]} ${date.getUTCFullYear()}` };
 };

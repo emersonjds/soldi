@@ -1,6 +1,6 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 
-import { requireServer } from "./server";
+import { requireServer, test } from "./server";
 
 test("a new user walks the four-card tour after onboarding and lands on Lançar with a hint", async ({
   page,

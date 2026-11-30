@@ -51,8 +51,10 @@ pub async fn extend_open_series(
             continue;
         };
         repo::lock_series(&mut tx, series.id).await?;
+        repo::lock_entries(&mut tx, user.id).await?;
         let end = repo::series_end(&mut tx, user.id, series.id).await?;
-        // Re-read under the lock: a concurrent read may have grown it, or Parar série closed it.
+        // Re-read under the locks: a concurrent read may have grown it, Parar série closed it, or
+        // a cofrinho delete erased its last member (D57).
         let Some(last) = repo::find(&mut tx, user.id, id)
             .await?
             .filter(|last| last.series.as_ref().is_some_and(|s| s.open_ended))
@@ -60,7 +62,6 @@ pub async fn extend_open_series(
             continue;
         };
         let mut dates = domain::open_dates(series.every, &end, until)?;
-        repo::lock_entries(&mut tx, user.id).await?;
         let held = repo::count_period(&mut tx, user.id, None).await?;
         dates.truncate(usize::try_from(domain::MAX_ENTRIES - held).unwrap_or(0));
         // ponytail: D30, growth stops before the first paid fatura, one query per dropped date;

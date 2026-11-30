@@ -1,13 +1,10 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 
-import { requireServer } from "./server";
+import { requireServer, test, today } from "./server";
 
 /** `YYYY-MM` `offset` months from today's, in São Paulo. */
 const monthFromNow = (offset: number) => {
-  const [year, month] = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" })
-    .format(new Date())
-    .split("-")
-    .map(Number);
+  const [year, month] = today().split("-").map(Number);
   return new Date(Date.UTC(year, month - 1 + offset, 1)).toISOString().slice(0, 7);
 };
 

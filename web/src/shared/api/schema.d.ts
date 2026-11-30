@@ -2498,7 +2498,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Archived with its subcategories: they leave the list, their entries keep them */
+            /** @description Archived with its subcategories: they leave the list, their entries keep them; a cofrinho's deposits and resgates are erased (D57) */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -2522,7 +2522,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description `savings-category` for `Economia` or `Resgate`, `cofrinho-not-empty` for a cofrinho holding money */
+            /** @description `savings-category` for `Economia` or `Resgate`, `cofrinho-not-empty` for a cofrinho holding money, `cofrinho-has-bill` for a cofrinho an active conta fixa saves into */
             422: {
                 headers: {
                     [name: string]: unknown;
