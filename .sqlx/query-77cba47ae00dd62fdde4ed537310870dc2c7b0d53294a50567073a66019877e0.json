@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM transactions WHERE user_id = $1 AND (category_id = $2 OR cofrinho_id = $2)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "77cba47ae00dd62fdde4ed537310870dc2c7b0d53294a50567073a66019877e0"
+}

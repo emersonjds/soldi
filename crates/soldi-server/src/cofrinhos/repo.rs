@@ -55,6 +55,41 @@ pub async fn balance(
     .await
 }
 
+/// SOL-190: whether an active conta fixa of the user saves into `id` in `this_month` or later.
+pub async fn has_bill(
+    conn: &mut PgConnection,
+    user_id: Uuid,
+    id: Uuid,
+    this_month: NaiveDate,
+) -> Result<bool, sqlx::Error> {
+    sqlx::query_scalar!(
+        r#"SELECT EXISTS (SELECT 1 FROM recurring_bills
+           WHERE user_id = $1 AND category_id = $2 AND archived_at IS NULL
+             AND (last_month IS NULL OR last_month >= $3)) AS "exists!""#,
+        user_id,
+        id,
+        this_month
+    )
+    .fetch_one(&mut *conn)
+    .await
+}
+
+/// D57: every deposit into and resgate from `id`, any date.
+pub async fn delete_movements(
+    conn: &mut PgConnection,
+    user_id: Uuid,
+    id: Uuid,
+) -> Result<(), sqlx::Error> {
+    sqlx::query!(
+        "DELETE FROM transactions WHERE user_id = $1 AND (category_id = $2 OR cofrinho_id = $2)",
+        user_id,
+        id
+    )
+    .execute(&mut *conn)
+    .await?;
+    Ok(())
+}
+
 /// Per cofrinho, the earliest repeated entry dated after `today`, with its series' step.
 pub async fn next_contributions(
     conn: &mut PgConnection,
