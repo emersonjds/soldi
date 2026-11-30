@@ -2281,7 +2281,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description `month` is not `YYYY-MM` */
+            /** @description `month` is not `YYYY-MM`; `insufficient-cofrinho` when the payment filled a cofrinho a later resgate spent (D58), nothing is deleted */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -2759,7 +2759,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description A bad field, `insufficient-cofrinho` above the balance, `before-opening-date`, `not-a-cofrinho`, or `quota` past the account's 50,000 entries (SOL-137) */
+            /** @description A bad field, `insufficient-cofrinho` when the cofrinho would fall below zero on the resgate's day or any day up to today (D58), `future-resgate` for a date after today, `before-opening-date`, `not-a-cofrinho`, or `quota` past the account's 50,000 entries (SOL-137) */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -3685,6 +3685,15 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
+            /** @description `insufficient-cofrinho` when the wipe would leave a cofrinho below zero on any day up to today, as a deposit a later resgate spent (D58); nothing is deleted */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
             /** @description Rate limited with the account's write budget; wait `Retry-After` seconds */
             429: {
                 headers: {
@@ -3787,7 +3796,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description `archived-cofrinho`: the entry, or with `following` a later (with `all` any) series member, is a deposit into or a resgate from a deleted cofrinho; `fatura-paid`: the entry, or with `following` a later (with `all` any) series member, is a card spend of a paid fatura on its own card (D30b); nothing is deleted */
+            /** @description `archived-cofrinho`: the entry, or with `following` a later (with `all` any) series member, is a deposit into or a resgate from a deleted cofrinho; `fatura-paid`: the entry, or with `following` a later (with `all` any) series member, is a card spend of a paid fatura on its own card (D30b); `insufficient-cofrinho`: the deletion leaves a cofrinho below zero on any day up to today, as a deposit a later resgate spent (D58); nothing is deleted */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -3861,7 +3870,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Same rules as create, on the entry after the change, `before-opening-date` included (an archived card it already carries stays allowed); with `repeat_months` or `open_ended`, `repeat-not-allowed-on-bill-payment` or `repeat-not-allowed-on-cofrinho-withdrawal` on an entry outside a series, `validation` on `repeat_months` outside 2..60, below this member's position or on a member of an open series (`an open series has no length; stop it instead`), on `date` when the series would pass 2100 (`must keep every entry up to 2100`); `validation` on `repeat_every` when it differs from a member's series step (`a series keeps its step`) or comes without `repeat_months` outside a series (`needs repeat_months`); with `following` or `all` on a series member, `before-opening-date` when the earliest moved member would land before the opening date, `validation` on `date` when the new date leaves this entry's month (`must stay in this entry's month when the series moves`), or on a weekly series its ISO week (`must stay in this entry's week when the series moves`), when two of the moved members share a month (`must not move a series with two entries in one month`) or a week (`must not move a series with two entries in one week`), or when a moved member would pass 2100 (`must keep every entry up to 2100`); `archived-cofrinho` when the entry, or with `following` a later (with `all` any) series member, is a deposit into or a resgate from a deleted cofrinho; `fatura-paid` when the amount, date or card changes on this entry or, with `following` a later (with `all` any) member, and its fatura on its own card is paid, or the change lands it in a paid fatura of the card it ends on, or `open_ended: false` would delete a later member of a paid fatura, or `open_ended: true` on a card would grow into a paid fatura (D30b); `validation` on `card_id` when `open_ended: true` meets an archived card; `quota` when `repeat_months` would take the account past the account's 50,000 entries (SOL-137); nothing is written */
+            /** @description Same rules as create, on the entry after the change, `before-opening-date` included (an archived card it already carries stays allowed); with `repeat_months` or `open_ended`, `repeat-not-allowed-on-bill-payment` or `repeat-not-allowed-on-cofrinho-withdrawal` on an entry outside a series, `validation` on `repeat_months` outside 2..60, below this member's position or on a member of an open series (`an open series has no length; stop it instead`), on `date` when the series would pass 2100 (`must keep every entry up to 2100`); `validation` on `repeat_every` when it differs from a member's series step (`a series keeps its step`) or comes without `repeat_months` outside a series (`needs repeat_months`); with `following` or `all` on a series member, `before-opening-date` when the earliest moved member would land before the opening date, `validation` on `date` when the new date leaves this entry's month (`must stay in this entry's month when the series moves`), or on a weekly series its ISO week (`must stay in this entry's week when the series moves`), when two of the moved members share a month (`must not move a series with two entries in one month`) or a week (`must not move a series with two entries in one week`), or when a moved member would pass 2100 (`must keep every entry up to 2100`); `archived-cofrinho` when the entry, or with `following` a later (with `all` any) series member, is a deposit into or a resgate from a deleted cofrinho; `fatura-paid` when the amount, date or card changes on this entry or, with `following` a later (with `all` any) member, and its fatura on its own card is paid, or the change lands it in a paid fatura of the card it ends on, or `open_ended: false` would delete a later member of a paid fatura, or `open_ended: true` on a card would grow into a paid fatura (D30b); `validation` on `card_id` when `open_ended: true` meets an archived card; `quota` when `repeat_months` would take the account past the account's 50,000 entries (SOL-137); `future-resgate` when a resgate's date moves after today; `insufficient-cofrinho` when the change leaves a cofrinho, the old or the new category's, below zero on any day up to today (D58); nothing is written */
             422: {
                 headers: {
                     [name: string]: unknown;
