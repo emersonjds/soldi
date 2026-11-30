@@ -63,6 +63,12 @@ describe("api results", () => {
     expect(problemMessage(refused)).toBe(
       "Esse cofrinho foi excluído; os movimentos dele não podem mais ser alterados.",
     );
+    expect(problemMessage(new ApiError(422, "Stays.", [], "urn:soldi:error:cofrinho-stays"))).toBe(
+      "Um cofrinho fica sempre em Economia.",
+    );
+    expect(problemMessage(new ApiError(422, "Used.", [], "urn:soldi:error:category-has-entries"))).toBe(
+      "Essa categoria já tem lançamentos. Crie um cofrinho novo em Economia.",
+    );
     expect(problemMessage(new ApiError(422, "Short.", [], "urn:soldi:error:insufficient-cofrinho"))).toBe(
       "Esse cofrinho ficaria negativo. Exclua ou diminua o resgate antes.",
     );

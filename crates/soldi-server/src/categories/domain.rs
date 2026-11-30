@@ -225,6 +225,17 @@ pub fn check_not_savings(category: &Category) -> Result<(), AppError> {
     }
 }
 
+/// D59: a cofrinho keeps `Economia` as its parent. `parent` is its current parent.
+pub fn check_cofrinho_stays(parent: Option<&Category>) -> Result<(), AppError> {
+    match is_cofrinho_parent(parent) {
+        true => Err(AppError::rule(
+            "cofrinho-stays",
+            "A cofrinho stays under Economia.",
+        )),
+        false => Ok(()),
+    }
+}
+
 /// D43: the card group stays a top-level group, so a card never lands under `Economia`.
 pub fn check_not_card_group(category: &Category) -> Result<(), AppError> {
     match category.is_card_group {
