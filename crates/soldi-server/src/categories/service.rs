@@ -144,12 +144,30 @@ pub async fn update(
     }
     // ponytail: crossing moves (A under B, B under A) lock in opposite order; Postgres aborts one
     // as a deadlock (500). Lock both ids in id order if it ever shows up.
+    if let (Some(_), Some(current)) = (
+        input
+            .parent_id
+            .filter(|&parent_id| parent_id != category.parent_id),
+        category.parent_id,
+    ) {
+        let current = repo::find_active(conn, user.id, current).await?;
+        domain::check_cofrinho_stays(current.as_ref())?;
+    }
     if let Some(Some(parent_id)) = input.parent_id {
         domain::check_not_savings(&category)?;
         domain::check_not_card_group(&category)?;
         let parent = active(conn, user, parent_id).await?;
         let has_children = repo::has_children(conn, user.id, id).await?;
         domain::check_parent(Some(id), category.kind, has_children, &parent)?;
+        if parent.is_savings
+            && category.parent_id != Some(parent_id)
+            && repo::has_entries(conn, user.id, id).await?
+        {
+            return Err(AppError::rule(
+                "category-has-entries",
+                "A category with entries cannot become a cofrinho.",
+            ));
+        }
     }
     let parent_id = input.parent_id.unwrap_or(category.parent_id);
     let parent = match parent_id {

@@ -215,18 +215,15 @@ const CategoryForm = ({
   const needsColor = !parentId && !pickingParent;
   const full = needsColor && !free;
   const hasChildren = Boolean(category) && list.some((each) => each.parent_id === category?.id);
-  // Economia cannot get a parent, and a cofrinho made from Cofrinhos stays under it.
-  const fixedParent = category?.is_savings || lockedParent?.is_savings;
+  const inEconomia = Boolean(category && list.find((each) => each.id === category.parent_id)?.is_savings);
+  // Economia cannot get a parent, and a cofrinho stays under it (D59).
+  const fixedParent = category?.is_savings || lockedParent?.is_savings || inEconomia;
   const create = useCreateCategory();
   const update = useUpdateCategory();
   const move = useUpdateCategory();
   const mutation = category ? update : create;
   // The API refuses a kind on Economia, its cofrinhos, Resgate and income categories.
-  const kindChangeable =
-    category &&
-    formKind !== "income" &&
-    !category.is_savings &&
-    !list.find((each) => each.id === category.parent_id)?.is_savings;
+  const kindChangeable = category && formKind !== "income" && !category.is_savings && !inEconomia;
 
   const askKind = (next: Kind | "") => {
     if (!next) return;
