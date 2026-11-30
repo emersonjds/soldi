@@ -16,6 +16,10 @@ versions. This file covers the server and the web app together.
 - A cofrinho that a live conta fixa saves into, or that holds a payment of one, can no longer be deleted (`cofrinho-has-bill`); deleting the conta fixa first unblocks it, so no paid month turns back into Venceu.
 - The delete locks the cofrinho and the entries before checking the balance, closing the window where a deposit landing mid-delete stayed inside a deleted cofrinho; an open series no longer grows into a cofrinho erased under it.
 - Migration 0034 clears the movements of cofrinhos deleted before this release when they net to zero and hold no payment of a live conta fixa.
+- A new conta fixa takes its registration day from the same São Paulo "today" as every other reader, instead of the database clock.
+
+### Tests
+- The e2e suite runs on a fixed day (`E2E_TODAY`, server built with the `test-clock` feature), so it no longer fails on the last days of a month; production builds never read the override (SOL-187).
 
 ### Web
 - Deleting a cofrinho blocked by a conta fixa says "Exclua a conta fixa que guarda neste cofrinho antes de excluí-lo."; in Ajustes › Categorias the undo toast for a cofrinho says "Guardados e resgates saem da planilha."
