@@ -1408,10 +1408,9 @@ async fn p4_a_cofrinho_keeps_a_note_and_loses_it_outside_economia(pool: PgPool) 
     let (_, cofrinhos) = user.get("/api/cofrinhos").await;
     assert_eq!(note_of(&cofrinhos, "Troca de Carro"), "Plano");
     let (status, _) = user.patch(&uri, json!({ "parent_id": null })).await;
-    assert_eq!(status, StatusCode::OK);
-    user.patch(&uri, json!({ "parent_id": economia })).await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
     let (_, cofrinhos) = user.get("/api/cofrinhos").await;
-    assert_eq!(note_of(&cofrinhos, "Troca de Carro"), Value::Null);
+    assert_eq!(note_of(&cofrinhos, "Troca de Carro"), "Plano");
 
     let (status, _) = bia.patch(&uri, json!({ "note": "dela" })).await;
     assert_eq!(status, StatusCode::NOT_FOUND);
@@ -1606,4 +1605,90 @@ async fn sol140_the_card_group_stays_top_level(pool: PgPool) {
     }
     let (_, list) = user.get("/api/categories").await;
     assert_eq!(find(&list, "Cartão")["parent_id"], Value::Null);
+}
+
+#[sqlx::test]
+async fn sol193_a_cofrinho_stays_under_economia(pool: PgPool) {
+    let user = TestApp::signed_in(pool, "ana@example.com").await;
+    user.open_at("0", "2026-11-01").await;
+    let bia = user.another_user("bia@example.com").await;
+    let economia = user.category_id("Economia").await;
+    let lazer = user.category_id("Lazer").await;
+    let (_, viagem) = create_child(&user, "Viagem", "bill", &economia).await;
+    let uri = format!("/api/categories/{}", id_of(&viagem));
+    log(
+        &user,
+        json!({ "date": "2026-11-03", "amount": "1000", "kind": "bill", "category_id": id_of(&viagem) }),
+    )
+    .await;
+
+    for parent_id in [Value::Null, json!(lazer)] {
+        let (status, problem) = user
+            .patch(&uri, json!({ "parent_id": parent_id, "name": "Férias" }))
+            .await;
+        assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "{problem}");
+        assert_eq!(slug(&problem), "cofrinho-stays");
+    }
+    let (_, list) = user.get("/api/categories").await;
+    assert_eq!(find(&list, "Viagem")["parent_id"], json!(economia));
+
+    let (status, renamed) = user
+        .patch(&uri, json!({ "parent_id": economia, "name": "Férias" }))
+        .await;
+    assert_eq!(status, StatusCode::OK, "{renamed}");
+    assert_eq!(renamed["name"], "Férias");
+    let (status, raised) = user.patch(&uri, json!({ "target": "5000" })).await;
+    assert_eq!(status, StatusCode::OK, "{raised}");
+    assert_eq!(
+        (&raised["target"], &raised["parent_id"]),
+        (&json!("5000.00"), &json!(economia))
+    );
+
+    let (status, _) = bia.patch(&uri, json!({ "parent_id": null })).await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+}
+
+#[sqlx::test]
+async fn sol193_a_category_with_entries_never_becomes_a_cofrinho(pool: PgPool) {
+    let user = TestApp::signed_in(pool, "ana@example.com").await;
+    user.open_at("0", "2026-11-01").await;
+    let bia = user.another_user("bia@example.com").await;
+    let economia = user.category_id("Economia").await;
+    let (_, aluguel) = create(&user, json!({ "name": "Garagem", "kind": "bill" })).await;
+    let (_, reforma) = create(&user, json!({ "name": "Clube", "kind": "bill" })).await;
+    log(
+        &user,
+        json!({ "date": "2026-11-05", "amount": "1500", "kind": "bill", "category_id": id_of(&aluguel) }),
+    )
+    .await;
+
+    let (status, problem) = user
+        .patch(
+            &format!("/api/categories/{}", id_of(&aluguel)),
+            json!({ "parent_id": economia }),
+        )
+        .await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "{problem}");
+    assert_eq!(slug(&problem), "category-has-entries");
+    let (_, list) = user.get("/api/categories").await;
+    assert_eq!(find(&list, "Garagem")["parent_id"], Value::Null);
+
+    let reforma_uri = format!("/api/categories/{}", id_of(&reforma));
+    let (status, _) = bia
+        .patch(&reforma_uri, json!({ "parent_id": economia }))
+        .await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+    let (status, moved) = user
+        .patch(&reforma_uri, json!({ "parent_id": economia }))
+        .await;
+    assert_eq!(status, StatusCode::OK, "{moved}");
+    let (_, cofrinhos) = user.get("/api/cofrinhos").await;
+    assert!(
+        cofrinhos["items"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|item| item["name"] == "Clube"),
+        "{cofrinhos}"
+    );
 }

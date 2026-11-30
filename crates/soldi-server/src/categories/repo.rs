@@ -171,6 +171,21 @@ pub async fn has_children(
     .await
 }
 
+pub async fn has_entries(
+    conn: &mut PgConnection,
+    user_id: Uuid,
+    id: Uuid,
+) -> Result<bool, sqlx::Error> {
+    sqlx::query_scalar!(
+        r#"SELECT EXISTS (SELECT 1 FROM transactions
+           WHERE user_id = $1 AND category_id = $2) AS "exists!""#,
+        user_id,
+        id
+    )
+    .fetch_one(&mut *conn)
+    .await
+}
+
 /// D26: colors of the user's active top-levels that show in any of `kinds` (own kind or an
 /// active subcategory's), `except` left out both as a top-level and as a subcategory.
 pub async fn top_colors(
