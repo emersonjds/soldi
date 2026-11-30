@@ -280,11 +280,11 @@ pub async fn archive(pool: &PgPool, user: &CurrentUser, id: Uuid) -> Result<(), 
     };
     // D57: a deleted cofrinho takes its deposits and resgates with it, under the entry lock.
     if domain::is_cofrinho_parent(parent.as_ref()) {
-        let opening = settings::repo::find(&mut tx, user.id).await?.opening_date;
-        // Row then entry lock, as `transactions::service::create` takes them.
+        // D58: row, settings, then entry lock.
         repo::find_active_locked(&mut tx, user.id, id)
             .await?
             .ok_or(AppError::NotFound)?;
+        let opening = settings::repo::find(&mut tx, user.id).await?.opening_date;
         transactions::repo::lock_entries(&mut tx, user.id).await?;
         let today = crate::today_sao_paulo();
         let balance = cofrinhos::repo::balance(&mut tx, user.id, id, opening, today).await?;

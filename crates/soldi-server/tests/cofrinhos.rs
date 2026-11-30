@@ -1409,3 +1409,141 @@ async fn d58_a_cofrinho_negative_from_old_data_still_takes_deposits_and_fixes(po
     assert_eq!(balance_of(&user, "Reserva").await, "600.00");
     assert_eq!(count(&bia).await, 2);
 }
+
+#[sqlx::test]
+async fn d58_turning_a_spent_deposit_into_a_conta_fixa_elsewhere_changes_nothing(pool: PgPool) {
+    let Setup {
+        user,
+        today,
+        reserva,
+        ..
+    } = setup(pool).await;
+    let (status, deposit) = user
+        .post(
+            "/api/transactions",
+            json!({ "date": today, "amount": "500", "kind": "bill", "category_id": reserva }),
+        )
+        .await;
+    assert_eq!(status, StatusCode::CREATED, "{deposit}");
+    let (status, resgate) =
+        withdraw(&user, &reserva, json!({ "date": today, "amount": "500" })).await;
+    assert_eq!(status, StatusCode::CREATED, "{resgate}");
+    let aluguel = user.category_id("Aluguel").await;
+
+    let (status, problem) = user
+        .post(
+            &format!(
+                "/api/bills?transaction_id={}",
+                deposit["id"].as_str().unwrap()
+            ),
+            json!({ "name": "Aluguel", "amount": "500", "due_day": not_due_today(&today),
+                    "category_id": aluguel }),
+        )
+        .await;
+
+    assert_slug(status, &problem, "insufficient-cofrinho");
+    assert_eq!(count(&user).await, 2);
+    assert_eq!(balance_of(&user, "Reserva").await, "0.00");
+}
+
+#[sqlx::test]
+async fn d58_a_later_opening_date_that_drops_a_spent_deposit_changes_nothing(pool: PgPool) {
+    let setup = setup(pool).await;
+    let last_month = opened_last_month(&setup).await;
+    let Setup { user, reserva, .. } = setup;
+    let day = |n: u32| format!("{}-{n:02}", &last_month[..7]);
+    deposit(&user, &day(3), &reserva, "500").await;
+    let (status, resgate) =
+        withdraw(&user, &reserva, json!({ "date": day(20), "amount": "500" })).await;
+    assert_eq!(status, StatusCode::CREATED, "{resgate}");
+
+    let (status, problem) = user
+        .patch("/api/settings", json!({ "opening_date": day(10) }))
+        .await;
+
+    assert_slug(status, &problem, "insufficient-cofrinho");
+    let (_, settings) = user.get("/api/settings").await;
+    assert_eq!(settings["opening_date"], last_month);
+    let earlier = (first_of(&last_month) - Months::new(1)).to_string();
+    let (status, settings) = user
+        .patch("/api/settings", json!({ "opening_date": earlier }))
+        .await;
+    assert_eq!(status, StatusCode::OK, "{settings}");
+}
+
+#[sqlx::test]
+async fn d58_deleting_the_rest_of_a_spent_deposit_series_changes_nothing(pool: PgPool) {
+    let setup = setup(pool).await;
+    let last_month = opened_last_month(&setup).await;
+    let Setup {
+        user,
+        today,
+        reserva,
+        ..
+    } = setup;
+    let (status, head) = user
+        .post(
+            "/api/transactions",
+            json!({ "date": last_month, "amount": "500", "kind": "bill", "category_id": reserva,
+                    "repeat_months": 12 }),
+        )
+        .await;
+    assert_eq!(status, StatusCode::CREATED, "{head}");
+    let (status, resgate) =
+        withdraw(&user, &reserva, json!({ "date": today, "amount": "1000" })).await;
+    assert_eq!(status, StatusCode::CREATED, "{resgate}");
+
+    let (status, problem) = user
+        .delete(&format!("{}?scope=following", entry_uri(&head)))
+        .await;
+
+    assert_slug(status, &problem, "insufficient-cofrinho");
+    assert_eq!(count(&user).await, 13);
+}
+
+#[sqlx::test]
+async fn d58_days_never_counts_another_users_cofrinho(pool: PgPool) {
+    let Setup {
+        user,
+        today,
+        reserva,
+        ..
+    } = setup(pool.clone()).await;
+    deposit(&user, &today, &reserva, "100").await;
+    let bia = user.another_user("bia@example.com").await;
+    let first = first_of(&today);
+    bia.open_at("0", &first.to_string()).await;
+    let bia_economia = bia.category_id("Economia").await;
+    deposit(&bia, &today, &bia_economia, "10").await;
+    let (_, resgate) = withdraw(
+        &bia,
+        &bia_economia,
+        json!({ "date": today, "amount": "10" }),
+    )
+    .await;
+    sqlx::query("UPDATE transactions SET amount = 900 WHERE id = $1::uuid")
+        .bind(resgate["id"].as_str().unwrap())
+        .execute(&pool)
+        .await
+        .unwrap();
+    let ana: Uuid = sqlx::query_scalar("SELECT user_id FROM categories WHERE id = $1::uuid")
+        .bind(&reserva)
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    let today: NaiveDate = today.parse().unwrap();
+    let mut conn = pool.acquire().await.unwrap();
+
+    let days = soldi_server::cofrinhos::repo::days(&mut conn, ana, first, today)
+        .await
+        .unwrap();
+
+    assert_eq!(
+        days,
+        vec![(
+            reserva.parse().unwrap(),
+            today,
+            rust_decimal::Decimal::new(10000, 2)
+        )]
+    );
+}

@@ -2,7 +2,6 @@ use chrono::{Datelike, NaiveDate};
 use rust_decimal::{Decimal, RoundingStrategy};
 use std::collections::{BTreeMap, HashMap};
 
-use soldi_types::categories::{Category, CategoryKind};
 use soldi_types::cofrinhos::{Cofrinho, Cofrinhos, NextContribution};
 use uuid::Uuid;
 
@@ -131,11 +130,6 @@ pub fn check_resgate_date(date: NaiveDate, today: NaiveDate) -> Result<(), AppEr
         ));
     }
     Ok(())
-}
-
-/// Without a query: `Economia`, or a `bill` subcategory, which a cofrinho always is.
-pub fn may_be_cofrinho(category: &Category) -> bool {
-    category.kind == CategoryKind::Bill && (category.is_savings || category.parent_id.is_some())
 }
 
 pub fn check_empty(balance: Decimal) -> Result<(), AppError> {

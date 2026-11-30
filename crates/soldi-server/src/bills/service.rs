@@ -171,11 +171,14 @@ pub async fn create(
             transactions::repo::link_series(&mut tx, user.id, series_id, bill.id, through).await?;
         }
         (Some(id), None) => {
+            let today = crate::today_sao_paulo();
+            let before = cofrinhos::service::lowest_days(&mut tx, user, today).await?;
             if !transactions::repo::link_bill(&mut tx, user.id, id, bill.id, bill.category_id)
                 .await?
             {
                 return Err(transactions::domain::cannot_become_bill());
             }
+            cofrinhos::service::check_never_negative(&mut tx, user, today, &before).await?;
         }
         (None, _) => {}
     }
@@ -325,6 +328,8 @@ pub async fn pay(
         .ok_or(AppError::NotFound)?;
     check_bill_kind(&mut conn, user, bill.category_id).await?;
     let paid_month = month.unwrap_or(first_of(input.date));
+    // D58: settings before entries.
+    settings::repo::find(&mut conn, user.id).await?;
     // D56: a PUT on this month commits before the amount is read, or waits for this payment.
     transactions::repo::lock_entries(&mut conn, user.id).await?;
     let amount = match input.amount {
@@ -375,7 +380,7 @@ pub async fn auto_pay(pool: &PgPool, user: &CurrentUser, today: NaiveDate) -> Re
     }
     drop(conn);
     let mut tx = pool.begin().await?;
-    // Settings before entries, the order of `pay` and every other writer.
+    // D58: settings before entries.
     let opening = settings::repo::find(&mut tx, user.id).await?.opening_date;
     transactions::repo::lock_entries(&mut tx, user.id).await?;
     // Re-read under the lock: a concurrent request may have caught up already.
@@ -421,11 +426,12 @@ pub async fn unpay(
     let first = parse_month(month)?;
     let mut tx = pool.begin().await?;
     // D58: the payment may have been a deposit a later resgate spent.
-    let before = cofrinhos::service::lowest_days(&mut tx, user).await?;
+    let today = crate::today_sao_paulo();
+    let before = cofrinhos::service::lowest_days(&mut tx, user, today).await?;
     if !transactions::repo::delete_payment(&mut tx, user.id, id, first, month_end(first)).await? {
         return Err(AppError::NotFound);
     }
-    cofrinhos::service::check_never_negative(&mut tx, user, &before).await?;
+    cofrinhos::service::check_never_negative(&mut tx, user, today, &before).await?;
     tx.commit().await?;
     Ok(())
 }

@@ -71,15 +71,19 @@ pub async fn days(
     today: NaiveDate,
 ) -> Result<Vec<(Uuid, NaiveDate, Decimal)>, sqlx::Error> {
     let rows = sqlx::query!(
-        r#"SELECT m.cofrinho AS "cofrinho!", m.date AS "date!", SUM(m.amount) AS "amount!"
+        r#"WITH cofrinhos AS (
+               SELECT c.id FROM categories c
+               LEFT JOIN categories p ON p.user_id = c.user_id AND p.id = c.parent_id
+               WHERE c.user_id = $1 AND c.kind = 'bill'
+                 AND (c.is_savings OR COALESCE(p.is_savings, false)))
+           SELECT m.cofrinho AS "cofrinho!", m.date AS "date!", SUM(m.amount) AS "amount!"
            FROM (SELECT category_id AS cofrinho, date, amount FROM transactions
                  WHERE user_id = $1 AND date BETWEEN $2 AND $3
+                   AND category_id IN (SELECT id FROM cofrinhos)
                  UNION ALL
                  SELECT cofrinho_id, date, -amount FROM transactions
-                 WHERE user_id = $1 AND cofrinho_id IS NOT NULL AND date BETWEEN $2 AND $3) m
-           JOIN categories c ON c.user_id = $1 AND c.id = m.cofrinho
-           LEFT JOIN categories p ON p.user_id = c.user_id AND p.id = c.parent_id
-           WHERE c.kind = 'bill' AND (c.is_savings OR COALESCE(p.is_savings, false))
+                 WHERE user_id = $1 AND date BETWEEN $2 AND $3
+                   AND cofrinho_id IN (SELECT id FROM cofrinhos)) m
            GROUP BY 1, 2"#,
         user_id,
         opening,

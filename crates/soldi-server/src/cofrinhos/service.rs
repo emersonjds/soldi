@@ -61,7 +61,8 @@ pub async fn withdraw(
     input: Withdraw,
 ) -> Result<Transaction, AppError> {
     let mut tx = pool.begin().await?;
-    let before = lowest_days(&mut tx, user).await?;
+    let today = crate::today_sao_paulo();
+    let before = lowest_days(&mut tx, user, today).await?;
     let cofrinho = find_cofrinho(&mut tx, user, id).await?;
     let resgate = categories::repo::savings(&mut tx, user.id, CategoryKind::Income).await?;
     let entry = transactions::domain::check(CreateTransaction {
@@ -77,7 +78,7 @@ pub async fn withdraw(
         open_ended: false,
         card_id: None,
     })?;
-    domain::check_resgate_date(entry.date, crate::today_sao_paulo())?;
+    domain::check_resgate_date(entry.date, today)?;
     transactions::service::check_opening(&mut tx, user, entry.date).await?;
     transactions::service::check_room(&mut tx, user, 1).await?;
     let transaction_id = transactions::repo::insert(
@@ -90,7 +91,7 @@ pub async fn withdraw(
         None,
     )
     .await?;
-    check_never_negative(&mut tx, user, &before).await?;
+    check_never_negative(&mut tx, user, today, &before).await?;
     tx.commit().await?;
     Ok(Transaction {
         cofrinho_id: Some(cofrinho.id),
@@ -99,15 +100,16 @@ pub async fn withdraw(
 }
 
 /// D58: each cofrinho's lowest day, under the user's settings lock (B6), so a write checked
-/// against it runs alone; taken after the series and row locks, before the entry lock.
+/// against it runs alone. One lock order for every writer: series, category rows, settings,
+/// entries.
 /// ponytail: reads every cofrinho of the user, B5 leaves the untouched ones as they are; per-id
 /// filter if one user's cofrinho days outgrow a query.
 pub async fn lowest_days(
     conn: &mut PgConnection,
     user: &CurrentUser,
+    today: NaiveDate,
 ) -> Result<HashMap<Uuid, Decimal>, AppError> {
     let opening = settings::repo::find(conn, user.id).await?.opening_date;
-    let today = crate::today_sao_paulo();
     let mut days: HashMap<Uuid, Vec<(NaiveDate, Decimal)>> = HashMap::new();
     for (id, date, amount) in repo::days(conn, user.id, opening, today).await? {
         days.entry(id).or_default().push((date, amount));
@@ -122,9 +124,10 @@ pub async fn lowest_days(
 pub async fn check_never_negative(
     conn: &mut PgConnection,
     user: &CurrentUser,
+    today: NaiveDate,
     before: &HashMap<Uuid, Decimal>,
 ) -> Result<(), AppError> {
-    let after = lowest_days(conn, user).await?;
+    let after = lowest_days(conn, user, today).await?;
     domain::check_never_negative(before, &after)
 }
 
