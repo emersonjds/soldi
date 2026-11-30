@@ -757,6 +757,19 @@ describe("Cofrinhos", () => {
       expect(await region("Viagem")).toBeInTheDocument();
     });
 
+    it("brings it back and points at the conta fixa that still saves into it", async () => {
+      open(replies({ status: 422, body: { ...problem(422, "No."), type: "urn:soldi:error:cofrinho-has-bill" } }));
+
+      await archive();
+      await screen.findByText("Cofrinho excluído");
+      act(() => vi.advanceTimersByTime(6000));
+
+      expect(
+        await screen.findByText("Troque ou encerre essa conta fixa antes de excluir o cofrinho."),
+      ).toBeInTheDocument();
+      expect(await region("Viagem")).toBeInTheDocument();
+    });
+
     it("says when archiving fails otherwise", async () => {
       open(replies({ status: 500, body: problem(500, "Falhou.") }));
 

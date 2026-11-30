@@ -188,6 +188,11 @@ export const CofrinhosSkeleton = () => (
 
 type Editing = { open: boolean; category?: Schemas["Category"] };
 
+const REFUSALS = [
+  ["cofrinho-not-empty", "Resgate tudo antes de excluir"],
+  ["cofrinho-has-bill", "Troque ou encerre essa conta fixa antes de excluir o cofrinho."],
+] as const;
+
 type Filter = "all" | "progress" | "done" | "none";
 
 const FILTERS: { key: Filter; label: string; empty?: string; keep: (item: Cofrinho) => boolean }[] = [
@@ -321,9 +326,9 @@ export const CofrinhosView = ({ month }: { month?: string }) => {
         onError: (error) => {
           restore();
           toast.error(
-            hasProblem(error, "cofrinho-not-empty")
-              ? "Resgate tudo antes de excluir"
-              : (problemMessage(error) ?? "Não foi possível excluir o cofrinho."),
+            REFUSALS.find(([type]) => hasProblem(error, type))?.[1] ??
+              problemMessage(error) ??
+              "Não foi possível excluir o cofrinho.",
           );
         },
       });
