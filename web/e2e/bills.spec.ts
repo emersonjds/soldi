@@ -1,7 +1,7 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 
 import { expectNoClipped } from "./clipped";
-import { dueDay, requireServer } from "./server";
+import { requireServer, today as serverToday, test } from "./server";
 
 const SHOTS = process.env.E2E_SHOTS;
 
@@ -26,7 +26,7 @@ test("Contas fixas sums the active bills against the month's income, pauses one 
   await page.getByRole("dialog", { name: "Lançar" }).getByRole("button", { name: "Fechar" }).click();
 
   // The server's São Paulo calendar, not the runner's clock.
-  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
+  const today = serverToday();
   const categories: { id: string; kind: string; is_savings: boolean; parent_id: string | null }[] = await (
     await page.request.get("/api/categories")
   ).json();
@@ -109,7 +109,7 @@ test("a parcelado conta fixa shows its parcela each month and leaves after the l
   await requireServer(request);
   test.setTimeout(90_000);
   // The server's São Paulo calendar, not the runner's clock.
-  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
+  const today = serverToday();
   const month = (offset: number) => {
     const date = new Date(Date.UTC(Number(today.slice(0, 4)), Number(today.slice(5, 7)) - 1 + offset, 1));
     return date.toISOString().slice(0, 7);
@@ -162,7 +162,7 @@ test("a parcelada becomes a conta fixa from its payment's Editar conta (SOL-161)
   await requireServer(request);
   test.setTimeout(90_000);
   // The server's São Paulo calendar, not the runner's clock.
-  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
+  const today = serverToday();
   const month = (offset: number) => {
     const date = new Date(Date.UTC(Number(today.slice(0, 4)), Number(today.slice(5, 7)) - 1 + offset, 1));
     return date.toISOString().slice(0, 7);
@@ -181,7 +181,7 @@ test("a parcelada becomes a conta fixa from its payment's Editar conta (SOL-161)
     data: {
       name: "Fies",
       amount: "500.00",
-      due_day: dueDay(today, 28),
+      due_day: 28,
       category_id: category?.id,
       installments: 3,
       last_month: `${month(1)}-01`,
@@ -230,7 +230,7 @@ test("a conta fixa pays itself on its due day; Não paguei opens it again and De
   await requireServer(request);
   test.setTimeout(90_000);
   // The server's São Paulo calendar, not the runner's clock.
-  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
+  const today = serverToday();
   const api = page.request;
   await api.post("/api/auth/sign-up", {
     data: { email: `e2e-auto-paid-${Date.now()}@example.com`, password: "uma-senha-bem-longa" },
@@ -244,7 +244,8 @@ test("a conta fixa pays itself on its due day; Não paguei opens it again and De
   for (const data of [
     { name: "Aluguel", amount: "1500.00", due_day: Number(today.slice(8)) },
     { name: "Luz", amount: "180.00", due_day: Number(today.slice(8)), variable: true },
-    { name: "Internet", amount: "99.90", due_day: dueDay(today, Number(today.slice(8))) },
+    // Any day but today's, so D55 leaves it unpaid.
+    { name: "Internet", amount: "99.90", due_day: (Number(today.slice(8)) % 28) + 1 },
   ]) {
     expect((await api.post("/api/bills", { data: { ...data, category_id: category?.id } })).ok()).toBe(true);
   }

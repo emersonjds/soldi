@@ -1,22 +1,19 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 
 import { expectNoClipped } from "./clipped";
 import { pickDate } from "./pick-date";
-import { requireServer } from "./server";
+import { requireServer, test, today } from "./server";
 
 /** `YYYY-MM` of the month `offset` months from now. */
 const monthFrom = (offset: number) => {
-  const date = new Date();
-  date.setDate(1);
-  date.setMonth(date.getMonth() + offset);
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+  const [year, month] = today().split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1 + offset, 1)).toISOString().slice(0, 7);
 };
 
 /** `YYYY-MM-DD` of the day `offset` days from today. */
 const dayFrom = (offset: number) => {
-  const date = new Date();
-  date.setDate(date.getDate() + offset);
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+  const [year, month, day] = today().split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1, day + offset)).toISOString().slice(0, 10);
 };
 
 const signUp = async (page: Page, name: string) => {

@@ -1,6 +1,6 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 
-import { requireServer } from "./server";
+import { requireServer, test } from "./server";
 
 test("pages and the API docs render without Content Security Policy violations (SOL-134)", async ({
   page,

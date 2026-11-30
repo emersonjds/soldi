@@ -1,6 +1,6 @@
-import { expect, type Locator, test } from "@playwright/test";
+import { expect, type Locator } from "@playwright/test";
 
-import { requireServer } from "./server";
+import { requireServer, test } from "./server";
 
 const SHOTS = process.env.E2E_SHOTS;
 

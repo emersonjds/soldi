@@ -1,7 +1,7 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 
 import { expectNoClipped } from "./clipped";
-import { requireServer } from "./server";
+import { requireServer, today as serverToday, test } from "./server";
 
 test("a cofrinho fills from a Saída in Economia and empties with a resgate", async ({ page, request }) => {
   await requireServer(request);
@@ -123,7 +123,7 @@ test("Economia do ano lists each month's saving and opens it on Mês, unclipped 
   await page.getByRole("dialog", { name: "Lançar" }).getByRole("button", { name: "Fechar" }).click();
 
   // The server's São Paulo calendar, not the runner's clock.
-  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
+  const today = serverToday();
   const [year, month] = today.split("-").map(Number);
   const previous = month === 1 ? `${year - 1}-12` : `${year}-${String(month - 1).padStart(2, "0")}`;
   expect((await page.request.patch("/api/settings", { data: { opening_date: `${previous}-01` } })).ok()).toBe(true);

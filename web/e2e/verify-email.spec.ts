@@ -1,6 +1,6 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 
-import { requireServer } from "./server";
+import { requireServer, test } from "./server";
 import { existsSync, readFileSync } from "node:fs";
 
 // The console mailer logs each link; CI writes the server's output to the repository root.

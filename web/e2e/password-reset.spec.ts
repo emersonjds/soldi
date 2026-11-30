@@ -1,6 +1,6 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 
-import { requireServer } from "./server";
+import { requireServer, test } from "./server";
 
 test("a user who forgot the password asks for a reset link from Entrar", async ({ page, request }) => {
   await requireServer(request);

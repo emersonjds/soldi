@@ -1,7 +1,7 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 
 import { expectNoClipped } from "./clipped";
-import { requireServer } from "./server";
+import { requireServer, today as serverToday, test } from "./server";
 
 const signUp = async (page: Page, who: string) => {
   await page.setViewportSize({ width: 375, height: 812 });
@@ -62,7 +62,7 @@ test("Para onde vai keeps Guardado no mês apart from the shares, unclipped from
   await signUp(page, "guardado");
 
   // The server's São Paulo calendar, not the runner's clock.
-  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
+  const today = serverToday();
   const categories: { id: string; kind: string; is_savings: boolean; parent_id: string | null }[] = await (
     await page.request.get("/api/categories")
   ).json();
