@@ -720,3 +720,84 @@ async fn sol173_bill_months_hold_an_amount_or_a_skip_of_the_users_own_bill(pool:
         .unwrap();
     assert_eq!(left, 0);
 }
+
+async fn savings(pool: &PgPool, user_id: Uuid, name: &str, kind: &str) -> Uuid {
+    sqlx::query_scalar(
+        "INSERT INTO categories (user_id, name, kind, icon, color, is_savings)
+         VALUES ($1, $2, $3, 'x', 'cat-11', true) RETURNING id",
+    )
+    .bind(user_id)
+    .bind(name)
+    .bind(kind)
+    .fetch_one(pool)
+    .await
+    .unwrap()
+}
+
+async fn movement(
+    pool: &PgPool,
+    user_id: Uuid,
+    category: Uuid,
+    cofrinho: Option<Uuid>,
+    amount: &str,
+) {
+    let kind = if cofrinho.is_some() { "income" } else { "bill" };
+    sqlx::query(
+        "INSERT INTO transactions (user_id, date, amount, kind, category_id, cofrinho_id)
+         VALUES ($1, '2026-11-20', $2::numeric, $3, $4, $5)",
+    )
+    .bind(user_id)
+    .bind(amount)
+    .bind(kind)
+    .bind(category)
+    .bind(cofrinho)
+    .execute(pool)
+    .await
+    .unwrap();
+}
+
+#[sqlx::test(migrations = false)]
+async fn archived_cofrinhos_that_net_zero_lose_their_movements(pool: PgPool) {
+    migrate_before(&pool, 34).await;
+    let ana = user(&pool, "ana@example.com").await;
+    let economia = savings(&pool, ana, "Economia", "bill").await;
+    let resgate = savings(&pool, ana, "Resgate", "income").await;
+    let emptied = category(&pool, ana, "Carro", "bill", "cat-11", Some(economia), true).await;
+    let holding = category(&pool, ana, "Moto", "bill", "cat-11", Some(economia), true).await;
+    let active = category(&pool, ana, "Casa", "bill", "cat-11", Some(economia), false).await;
+    for (cofrinho, deposit, taken) in [
+        (emptied, "200", "200"),
+        (holding, "200", "50"),
+        (active, "30", "30"),
+    ] {
+        movement(&pool, ana, cofrinho, None, deposit).await;
+        movement(&pool, ana, resgate, Some(cofrinho), taken).await;
+    }
+    let bia = user(&pool, "bia@example.com").await;
+    let bia_economia = savings(&pool, bia, "Economia", "bill").await;
+    let bia_carro = category(
+        &pool,
+        bia,
+        "Carro",
+        "bill",
+        "cat-11",
+        Some(bia_economia),
+        true,
+    )
+    .await;
+    movement(&pool, bia, bia_carro, None, "70").await;
+
+    migrate_from(&pool, 34).await;
+
+    let mut left: Vec<(Uuid, Uuid, i64)> = sqlx::query_as(
+        "SELECT user_id, COALESCE(cofrinho_id, category_id), count(*) FROM transactions
+         GROUP BY 1, 2",
+    )
+    .fetch_all(&pool)
+    .await
+    .unwrap();
+    let mut expected = vec![(bia, bia_carro, 1), (ana, holding, 2), (ana, active, 2)];
+    left.sort();
+    expected.sort();
+    assert_eq!(left, expected);
+}
