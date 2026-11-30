@@ -12,7 +12,7 @@ use super::{domain, repo};
 use crate::bills::service::check_fatura_open;
 use crate::error::AppError;
 use crate::extract::CurrentUser;
-use crate::{categories, months, settings};
+use crate::{categories, cofrinhos, months, settings};
 
 pub async fn list(
     pool: &PgPool,
@@ -121,7 +121,9 @@ pub async fn delete_period(
     for series_id in repo::period_series(&mut tx, user.id, period).await? {
         repo::lock_series(&mut tx, series_id).await?;
     }
+    let before = cofrinhos::service::lowest_days(&mut tx, user).await?;
     let deleted = repo::delete_period(&mut tx, user.id, period).await?;
+    cofrinhos::service::check_never_negative(&mut tx, user, &before).await?;
     tx.commit().await?;
     Ok(i64::try_from(deleted).unwrap_or(i64::MAX))
 }
@@ -208,6 +210,14 @@ async fn check_cofrinho_active(
         ));
     }
     Ok(())
+}
+
+/// D58: the entry is a deposit into or a resgate from a cofrinho, or the scope reaches series
+/// members whose categories it does not know.
+fn touches_cofrinho(current: &Transaction, scope: Scope) -> bool {
+    reach(scope, current).is_some()
+        || current.cofrinho_id.is_some()
+        || cofrinhos::domain::may_be_cofrinho(&current.category)
 }
 
 /// D30b: whether no spend on `card_id` dated one of `dates` lands in a paid fatura.
@@ -384,6 +394,7 @@ pub async fn update(
         ));
     }
     let reach = reach(scope, &current);
+    let touches = touches_cofrinho(&current, scope);
     let category_id = patch.category_id.unwrap_or(current.category.id);
     let category = category(&mut tx, user, category_id, patch.category_id.is_some()).await?;
     let next = domain::check(CreateTransaction {
@@ -415,6 +426,9 @@ pub async fn update(
         domain::check_move(every, current.date, next.date)?;
     }
     check_opening(&mut tx, user, next.date).await?;
+    if current.cofrinho_id.is_some() {
+        cofrinhos::domain::check_resgate_date(next.date, crate::today_sao_paulo())?;
+    }
     let mut members = vec![(id, current.date, current.card_id)];
     if let Some((series_id, from)) = reach {
         let from = if moves {
@@ -450,6 +464,10 @@ pub async fn update(
         changed.flat_map(|((_, date, card_id), to)| [(*card_id, *date), (ends_on(*card_id), *to)]),
     )
     .await?;
+    let before = match touches || cofrinhos::domain::may_be_cofrinho(&category) {
+        true => Some(cofrinhos::service::lowest_days(&mut tx, user).await?),
+        false => None,
+    };
     if !repo::update(&mut tx, user.id, id, &next)
         .await
         .map_err(paid_once)?
@@ -533,6 +551,9 @@ pub async fn update(
         }
         (None, _) => {}
     }
+    if let Some(before) = &before {
+        cofrinhos::service::check_never_negative(&mut tx, user, before).await?;
+    }
     let updated = repo::find(&mut tx, user.id, id)
         .await?
         .ok_or(AppError::NotFound)?;
@@ -604,6 +625,10 @@ pub async fn delete(
             .ok_or(AppError::NotFound)?;
     }
     check_cofrinho_active(&mut tx, user, &current, scope).await?;
+    let before = match touches_cofrinho(&current, scope) {
+        true => Some(cofrinhos::service::lowest_days(&mut tx, user).await?),
+        false => None,
+    };
     let reach = reach(scope, &current);
     let mut members = vec![(id, current.date, current.card_id)];
     if let Some((series_id, from)) = reach {
@@ -621,6 +646,9 @@ pub async fn delete(
         None => {
             repo::delete(&mut tx, user.id, id).await?;
         }
+    }
+    if let Some(before) = &before {
+        cofrinhos::service::check_never_negative(&mut tx, user, before).await?;
     }
     tx.commit().await?;
     Ok(())

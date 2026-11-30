@@ -286,7 +286,8 @@ pub async fn archive(pool: &PgPool, user: &CurrentUser, id: Uuid) -> Result<(), 
             .await?
             .ok_or(AppError::NotFound)?;
         transactions::repo::lock_entries(&mut tx, user.id).await?;
-        let balance = cofrinhos::repo::balance(&mut tx, user.id, id, opening).await?;
+        let today = crate::today_sao_paulo();
+        let balance = cofrinhos::repo::balance(&mut tx, user.id, id, opening, today).await?;
         cofrinhos::domain::check_empty(balance)?;
         let has_bill = cofrinhos::repo::has_bill(&mut tx, user.id, id).await?;
         cofrinhos::domain::check_no_bill(has_bill)?;

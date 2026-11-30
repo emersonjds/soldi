@@ -10,7 +10,7 @@ use super::{domain, repo};
 use crate::error::AppError;
 use crate::extract::CurrentUser;
 use crate::months::domain::{first_of, month_end, parse_month};
-use crate::{categories, months, settings, transactions};
+use crate::{categories, cofrinhos, months, settings, transactions};
 
 pub async fn list(
     pool: &PgPool,
@@ -419,13 +419,15 @@ pub async fn unpay(
     month: &str,
 ) -> Result<(), AppError> {
     let first = parse_month(month)?;
-    let mut conn = pool.acquire().await?;
-    match transactions::repo::delete_payment(&mut conn, user.id, id, first, month_end(first))
-        .await?
-    {
-        true => Ok(()),
-        false => Err(AppError::NotFound),
+    let mut tx = pool.begin().await?;
+    // D58: the payment may have been a deposit a later resgate spent.
+    let before = cofrinhos::service::lowest_days(&mut tx, user).await?;
+    if !transactions::repo::delete_payment(&mut tx, user.id, id, first, month_end(first)).await? {
+        return Err(AppError::NotFound);
     }
+    cofrinhos::service::check_never_negative(&mut tx, user, &before).await?;
+    tx.commit().await?;
+    Ok(())
 }
 
 /// D56: `month`'s own amount or skip; never a card, outside the run or on a paid month.

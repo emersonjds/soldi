@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT c.id AS \"category_id!\", c.name AS \"name!\", c.icon AS \"icon!\",\n                  c.color AS \"color!\", c.target, c.deadline, c.note, c.is_savings AS \"parent!\",\n                  COALESCE((SELECT SUM(t.amount) FROM transactions t\n                            WHERE t.user_id = $1 AND t.category_id = c.id AND t.date >= $2), 0)\n                  - COALESCE((SELECT SUM(t.amount) FROM transactions t\n                              WHERE t.user_id = $1 AND t.cofrinho_id = c.id AND t.date >= $2), 0)\n                  AS \"balance!\"\n           FROM categories c LEFT JOIN categories p ON p.user_id = c.user_id AND p.id = c.parent_id\n           WHERE c.user_id = $1 AND c.kind = 'bill' AND c.archived_at IS NULL\n             AND (c.is_savings OR COALESCE(p.is_savings, false))",
+  "query": "SELECT c.id AS \"category_id!\", c.name AS \"name!\", c.icon AS \"icon!\",\n                  c.color AS \"color!\", c.target, c.deadline, c.note, c.is_savings AS \"parent!\",\n                  COALESCE((SELECT SUM(t.amount) FROM transactions t\n                            WHERE t.user_id = $1 AND t.category_id = c.id\n                              AND t.date BETWEEN $2 AND $3), 0)\n                  - COALESCE((SELECT SUM(t.amount) FROM transactions t\n                              WHERE t.user_id = $1 AND t.cofrinho_id = c.id\n                                AND t.date BETWEEN $2 AND $3), 0)\n                  AS \"balance!\"\n           FROM categories c LEFT JOIN categories p ON p.user_id = c.user_id AND p.id = c.parent_id\n           WHERE c.user_id = $1 AND c.kind = 'bill' AND c.archived_at IS NULL\n             AND (c.is_savings OR COALESCE(p.is_savings, false))",
   "describe": {
     "columns": [
       {
@@ -101,6 +101,7 @@
     "parameters": {
       "Left": [
         "Uuid",
+        "Date",
         "Date"
       ]
     },
@@ -116,5 +117,5 @@
       null
     ]
   },
-  "hash": "4c1267028295cb93d371bdfe09de4f12ff604b852d6b45f7b09fb9aeb9b51aab"
+  "hash": "e212f89b583479243c8b732c9c39d553b6ad794afd58ad254736a5e9302fe3e0"
 }
