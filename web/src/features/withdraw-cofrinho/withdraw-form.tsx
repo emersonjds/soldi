@@ -57,7 +57,7 @@ export const WithdrawForm = ({
   return (
     <form noValidate onSubmit={submit} className="flex flex-col gap-6">
       <HeroAmount id="withdraw-amount" value={amount} onChange={setAmount} invalid={submitted && !valid} />
-      <DateChips legend="Quando?" value={date} onChange={setDate} />
+      <DateChips legend="Quando?" value={date} onChange={setDate} max={todayISO()} />
       <div className="flex flex-col gap-2">
         <label htmlFor="withdraw-note" className="text-sm font-semibold">
           Observação
