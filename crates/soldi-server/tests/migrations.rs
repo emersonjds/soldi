@@ -765,14 +765,30 @@ async fn archived_cofrinhos_that_net_zero_lose_their_movements(pool: PgPool) {
     let emptied = category(&pool, ana, "Carro", "bill", "cat-11", Some(economia), true).await;
     let holding = category(&pool, ana, "Moto", "bill", "cat-11", Some(economia), true).await;
     let active = category(&pool, ana, "Casa", "bill", "cat-11", Some(economia), false).await;
+    let saved_by_bill = category(&pool, ana, "Bike", "bill", "cat-11", Some(economia), true).await;
     for (cofrinho, deposit, taken) in [
         (emptied, "200", "200"),
         (holding, "200", "50"),
         (active, "30", "30"),
+        (saved_by_bill, "100", "100"),
     ] {
         movement(&pool, ana, cofrinho, None, deposit).await;
         movement(&pool, ana, resgate, Some(cofrinho), taken).await;
     }
+    let luz = category(&pool, ana, "Luz", "bill", "cat-1", None, false).await;
+    sqlx::query(
+        "WITH bill AS (
+             INSERT INTO recurring_bills (user_id, name, amount, due_day, category_id)
+             VALUES ($1, 'Guardar', 100, 10, $2) RETURNING id
+         )
+         UPDATE transactions SET recurring_bill_id = (SELECT id FROM bill) WHERE category_id = $3",
+    )
+    .bind(ana)
+    .bind(luz)
+    .bind(saved_by_bill)
+    .execute(&pool)
+    .await
+    .unwrap();
     let bia = user(&pool, "bia@example.com").await;
     let bia_economia = savings(&pool, bia, "Economia", "bill").await;
     let bia_carro = category(
@@ -796,7 +812,12 @@ async fn archived_cofrinhos_that_net_zero_lose_their_movements(pool: PgPool) {
     .fetch_all(&pool)
     .await
     .unwrap();
-    let mut expected = vec![(bia, bia_carro, 1), (ana, holding, 2), (ana, active, 2)];
+    let mut expected = vec![
+        (bia, bia_carro, 1),
+        (ana, holding, 2),
+        (ana, active, 2),
+        (ana, saved_by_bill, 2),
+    ];
     left.sort();
     expected.sort();
     assert_eq!(left, expected);
