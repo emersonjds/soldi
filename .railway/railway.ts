@@ -1,0 +1,27 @@
+import { defineRailway, project, service } from "railway/iac";
+
+// Railway Infrastructure as Code; `railway config plan` previews, `railway config apply` applies.
+// Service variables stay in the dashboard: DATABASE_URL = ${{Postgres.DATABASE_URL}}, PORT = 8080.
+// The partial owns only the soldi service, so an apply never touches the Postgres service.
+export const partial = "soldi";
+
+export default defineRailway(() => {
+  const soldi = service("soldi", {
+    build: {
+      buildEnvironment: "V3",
+      builder: "DOCKERFILE",
+      dockerfilePath: "Dockerfile",
+      watchPatterns: ["crates/**", "web/**", ".sqlx/**", "Cargo.toml", "Cargo.lock", "Dockerfile", ".railway/**"],
+    },
+    healthcheck: "/api/health",
+    healthcheckTimeout: 120,
+    replicas: { sfo: 1 },
+    deploy: { restartPolicyType: "ON_FAILURE", restartPolicyMaxRetries: 5 },
+    domains: ["getsoldi.app", "www.getsoldi.app"],
+  });
+
+  return project("soldi", {
+    variables: { managed: false },
+    resources: [soldi],
+  });
+});
