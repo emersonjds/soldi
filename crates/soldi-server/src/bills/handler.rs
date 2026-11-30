@@ -138,7 +138,7 @@ pub async fn pay_bill(
         (status = 400, body = Problem, content_type = "application/problem+json", description = "No `month`"),
         (status = 401, body = Problem, content_type = "application/problem+json"),
         (status = 404, body = Problem, content_type = "application/problem+json", description = "Not paid that month, or another user's bill"),
-        (status = 422, body = Problem, content_type = "application/problem+json", description = "`month` is not `YYYY-MM`")))]
+        (status = 422, body = Problem, content_type = "application/problem+json", description = "`month` is not `YYYY-MM`; `insufficient-cofrinho` when the payment filled a cofrinho a later resgate spent (D58), nothing is deleted")))]
 pub async fn unpay_bill(
     State(state): State<AppState>,
     user: CurrentUser,
