@@ -125,8 +125,8 @@ test("Economia do ano lists each month's saving and opens it on Mês, unclipped 
   // The server's São Paulo calendar, not the runner's clock.
   const today = serverToday();
   const monthBefore = (yearMonth: string) => {
-    const [y, m] = yearMonth.split("-").map(Number);
-    return m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, "0")}`;
+    const [year, month] = yearMonth.split("-").map(Number);
+    return month === 1 ? `${year - 1}-12` : `${year}-${String(month - 1).padStart(2, "0")}`;
   };
   const previous = monthBefore(today.slice(0, 7));
   const earlier = monthBefore(previous);
