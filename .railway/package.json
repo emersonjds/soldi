@@ -1,0 +1,8 @@
+{
+  "name": "soldi-railway",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "railway": "3.19.1"
+  }
+}

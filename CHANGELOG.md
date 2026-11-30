@@ -7,6 +7,16 @@ versions. This file covers the server and the web app together.
 
 ## [Unreleased]
 
+## 0.80.2
+
+> Headline: Railway settings move to Infrastructure as Code
+
+### Infrastructure
+- The Railway service settings (Dockerfile build, `/api/health` healthcheck, restart retries,
+  domains) live in `.railway/railway.ts` as the `soldi` partial instead of `railway.toml`, which
+  Railway stops reading on 2026-12-01. The partial owns only the app service; variables stay in
+  the dashboard (SOL-199).
+
 ## 0.80.1
 
 > Headline: a cofrinho stays in Economia
