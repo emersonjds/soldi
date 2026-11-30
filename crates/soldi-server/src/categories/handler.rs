@@ -78,10 +78,10 @@ pub async fn update_category(
 #[utoipa::path(delete, path = "/api/categories/{id}", tag = "categories",
     params(("id" = Uuid, Path, description = "Category id")),
     responses(
-        (status = 204, description = "Archived with its subcategories: they leave the list, their entries keep them"),
+        (status = 204, description = "Archived with its subcategories: they leave the list, their entries keep them; a cofrinho's deposits and resgates are erased (D57)"),
         (status = 401, body = Problem, content_type = "application/problem+json"),
         (status = 404, body = Problem, content_type = "application/problem+json", description = "Missing, archived or another user's"),
-        (status = 422, body = Problem, content_type = "application/problem+json", description = "`savings-category` for `Economia` or `Resgate`, `cofrinho-not-empty` for a cofrinho holding money")))]
+        (status = 422, body = Problem, content_type = "application/problem+json", description = "`savings-category` for `Economia` or `Resgate`, `cofrinho-not-empty` for a cofrinho holding money, `cofrinho-has-bill` for a cofrinho an active conta fixa saves into")))]
 pub async fn archive_category(
     State(state): State<AppState>,
     user: CurrentUser,
