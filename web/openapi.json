@@ -4069,7 +4069,8 @@
         "enum": [
           "month",
           "week",
-          "year"
+          "year",
+          "day"
         ]
       },
       "RequestPasswordReset": {

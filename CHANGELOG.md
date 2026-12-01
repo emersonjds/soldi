@@ -7,6 +7,12 @@ versions. This file covers the server and the web app together.
 
 ## [Unreleased]
 
+### Server
+- Entries can repeat every day now (`repeat_every: "day"`), alongside `month`, `week` and `year`; a daily series can also run with no end (Sempre), for day-rate work like pedreiros and diaristas (D60).
+
+### Web
+- Lançar e Editar lançamento recorrente ganham "Diária" em Frequência, ao lado de Mensal, Semanal e Anual (D60).
+
 ## 0.80.2
 
 > Headline: Railway settings move to Infrastructure as Code
