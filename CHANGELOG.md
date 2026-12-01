@@ -7,6 +7,10 @@ versions. This file covers the server and the web app together.
 
 ## [Unreleased]
 
+## 0.81.0
+
+> Headline: entries can repeat every day
+
 ### Server
 - Entries can repeat every day now (`repeat_every: "day"`), alongside `month`, `week` and `year`; a daily series can also run with no end (Sempre), for day-rate work like pedreiros and diaristas (D60).
 
