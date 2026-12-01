@@ -134,6 +134,7 @@ pub fn repeat_dates(
     match every {
         RepeatEvery::Month => following_dates(date.day(), date, copies),
         RepeatEvery::Week => weeks_after(date, copies),
+        RepeatEvery::Day => days_after(date, copies),
         RepeatEvery::Year => {
             within_2100((1..=copies).map(|k| date.checked_add_months(Months::new(12 * k))))
         }
@@ -154,6 +155,7 @@ pub fn growth_dates(
             following_dates(series_day(last, earlier.first().copied()), last, count)
         }
         RepeatEvery::Week => weeks_after(last, count),
+        RepeatEvery::Day => days_after(last, count),
         RepeatEvery::Year => {
             let day = i16::try_from(yearly_day(last, earlier)).unwrap_or(1);
             let month = last.with_day(1).unwrap_or(last);
@@ -188,6 +190,7 @@ pub fn open_dates(
     let steps = match every {
         RepeatEvery::Month => month_index(until) - month_index(last),
         RepeatEvery::Week => i32::try_from((until - last).num_days() / 7).unwrap_or(0),
+        RepeatEvery::Day => i32::try_from((until - last).num_days()).unwrap_or(0),
         RepeatEvery::Year => until.year() - last.year(),
     };
     let dates = growth_dates(every, end, u32::try_from(steps).unwrap_or(0))?;
@@ -207,18 +210,21 @@ pub fn yearly_day(last: NaiveDate, earlier: &[NaiveDate]) -> u32 {
         .fold(last.day(), u32::max)
 }
 
-/// M1 (D32): where a move fetches the reached members from: the Monday of the ISO week, or the
-/// month's first day.
+/// M1 (D32): where a move fetches the reached members from: the Monday of the ISO week, the
+/// month's first day, or the day itself when the series is daily.
 pub fn period_start(every: RepeatEvery, date: NaiveDate) -> NaiveDate {
     match every {
         RepeatEvery::Week => date
             .checked_sub_days(Days::new(date.weekday().num_days_from_monday().into()))
             .unwrap_or(date),
         RepeatEvery::Month | RepeatEvery::Year => crate::months::domain::first_of(date),
+        RepeatEvery::Day => date,
     }
 }
 
-/// M4 (D32): a weekly series moves inside the edited member's ISO week; the others inside its month.
+/// M4 (D32): a weekly series moves inside the edited member's ISO week; the others inside its
+/// month; a daily series never moves while spreading to other members (every day is its own
+/// period).
 pub fn check_move(every: RepeatEvery, from: NaiveDate, to: NaiveDate) -> Result<(), AppError> {
     match every {
         RepeatEvery::Week if from.iso_week() != to.iso_week() => Err(AppError::invalid(
@@ -226,6 +232,11 @@ pub fn check_move(every: RepeatEvery, from: NaiveDate, to: NaiveDate) -> Result<
             "must stay in this entry's week when the series moves",
         )),
         RepeatEvery::Week => Ok(()),
+        RepeatEvery::Day if from != to => Err(AppError::invalid(
+            "date",
+            "must stay in this entry's day when the series moves",
+        )),
+        RepeatEvery::Day => Ok(()),
         RepeatEvery::Month | RepeatEvery::Year => check_day_move(from, to),
     }
 }
@@ -259,6 +270,10 @@ pub fn moved(
 
 fn weeks_after(date: NaiveDate, count: u32) -> Result<Vec<NaiveDate>, AppError> {
     within_2100((1..=count).map(|k| date.checked_add_days(Days::new(7 * u64::from(k)))))
+}
+
+fn days_after(date: NaiveDate, count: u32) -> Result<Vec<NaiveDate>, AppError> {
+    within_2100((1..=count).map(|k| date.checked_add_days(Days::new(u64::from(k)))))
 }
 
 fn within_2100(dates: impl Iterator<Item = Option<NaiveDate>>) -> Result<Vec<NaiveDate>, AppError> {
@@ -850,6 +865,44 @@ mod tests {
         );
         assert_eq!(
             field(repeat_dates(date("2100-12-20"), 3, RepeatEvery::Week).map(|_| ())),
+            "date"
+        );
+    }
+
+    #[test]
+    fn d32_daily_dates_step_one_day_at_a_time() {
+        let daily = repeat_dates(date("2026-11-28"), 5, RepeatEvery::Day).unwrap();
+        assert_eq!(
+            daily,
+            ["2026-11-29", "2026-11-30", "2026-12-01", "2026-12-02"].map(date)
+        );
+        assert_eq!(
+            field(repeat_dates(date("2100-12-29"), 5, RepeatEvery::Day).map(|_| ())),
+            "date"
+        );
+        let grown = growth_dates(
+            RepeatEvery::Day,
+            &[date("2026-11-30"), date("2026-11-29")],
+            2,
+        )
+        .unwrap();
+        assert_eq!(grown, ["2026-12-01", "2026-12-02"].map(date));
+        assert!(growth_dates(RepeatEvery::Day, &[], 3).unwrap().is_empty());
+        assert_eq!(
+            open_dates(RepeatEvery::Day, &[date("2026-11-29")], date("2026-12-02")).unwrap(),
+            ["2026-11-30", "2026-12-01", "2026-12-02"].map(date)
+        );
+        assert_eq!(
+            period_start(RepeatEvery::Day, date("2026-11-15")),
+            date("2026-11-15")
+        );
+        assert!(check_move(RepeatEvery::Day, date("2026-11-15"), date("2026-11-15")).is_ok());
+        assert_eq!(
+            field(check_move(
+                RepeatEvery::Day,
+                date("2026-11-15"),
+                date("2026-11-16")
+            )),
             "date"
         );
     }

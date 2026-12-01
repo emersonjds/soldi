@@ -81,6 +81,17 @@ describe("faturaGroups", () => {
     expect(group.rows[0].entry.id).toBe("w4");
   });
 
+  it("sums a daily subscription's members into one row with its annualized cost", () => {
+    const day = (id: string, date: string) => entry(id, "10.00", "Diarista", { open_ended: true, every: "day" }, date);
+    const [group] = faturaGroups([day("d2", "2026-10-13"), day("d1", "2026-10-12")], "20.00", money);
+    expect(group.rows).toHaveLength(1);
+    expect(group.rows[0]).toMatchObject({
+      amount: "20.00",
+      caption: "Todo dia · R$ 3650.00 por ano · 2 nesta fatura",
+    });
+    expect(group.rows[0].entry.id).toBe("d2");
+  });
+
   it("lists nothing for no entries and no share for a zero total", () => {
     expect(faturaGroups([], "0.00", money)).toEqual([]);
     expect(faturaGroups([SMALL], "0.00", money)[0].share).toBe(0);

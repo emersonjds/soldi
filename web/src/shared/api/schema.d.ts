@@ -1102,7 +1102,7 @@ export interface components {
          * @description The step between a series' entries (D32); a running series never changes it.
          * @enum {string}
          */
-        RepeatEvery: "month" | "week" | "year";
+        RepeatEvery: "month" | "week" | "year" | "day";
         RequestPasswordReset: {
             email: string;
         };
