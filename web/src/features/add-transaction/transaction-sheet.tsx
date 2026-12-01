@@ -49,7 +49,7 @@ import { useIsLg } from "@/hooks/use-lg";
 import { cn } from "@/lib/utils";
 import { ApiError, problemMessage, type Schemas } from "@/shared/api/client";
 import { useCurrency } from "@/shared/lib/currency";
-import { addMonths, isoWeekStart, lastDay, monthAbbrev, todayISO, weekdayName } from "@/shared/lib/date";
+import { addMonths, isoWeekStart, lastDay, monthAbbrev, slashDate, todayISO, weekdayName } from "@/shared/lib/date";
 import { formatMoney, positiveAmount } from "@/shared/lib/money";
 import { cents, fromCents } from "@/shared/lib/tier";
 import { AmountKeypad, useKeypad } from "@/shared/ui/amount-keypad";
@@ -102,7 +102,7 @@ type Draft = {
   every: Every;
 };
 
-const EVERY_LABELS: Record<Every, string> = { month: "Mensal", week: "Semanal", year: "Anual" };
+const EVERY_LABELS: Record<Every, string> = { month: "Mensal", week: "Semanal", year: "Anual", day: "Diária" };
 
 type Source = Transaction | NewTransaction;
 
@@ -260,14 +260,22 @@ const TransactionForm = ({
   const lastMonth = addMonths(draft.date.slice(0, 7), months - parcela);
   const unit = UNITS[every];
   const weekly = every === "week";
-  // D20, D32: a move keeps each member in its own month (its own ISO week when weekly).
+  const daily = every === "day";
+  // D20, D32: a move keeps each member in its own month (its own ISO week when weekly, its own
+  // day when daily: a daily series never moves while spreading).
   const moving = moved && draft.scope !== "this";
-  const period = (date = "") => (weekly ? isoWeekStart(date) : date.slice(0, 7));
+  const period = (date = "") => {
+    if (weekly) return isoWeekStart(date);
+    if (daily) return date;
+    return date.slice(0, 7);
+  };
   const periodChanged = moving && period(draft.date) !== period(transaction?.date);
   const day = Number(draft.date.slice(8));
-  const target = weekly ? weekdayName(draft.date) : `o dia ${day}`;
+  let target = `o dia ${day}`;
+  if (weekly) target = weekdayName(draft.date);
+  else if (daily) target = slashDate(draft.date);
   const dayHelper = `${series?.position === 1 || draft.scope === "all" ? "Toda a série vai" : "Os próximos lançamentos também serão movidos automaticamente"} para ${target}.${
-    !weekly && day >= 29 ? " Nos meses mais curtos, no último dia." : ""
+    !weekly && !daily && day >= 29 ? " Nos meses mais curtos, no último dia." : ""
   }`;
   const resized = resizing && monthsValid ? months : undefined;
   const monthsChecked = counting || resizing;
@@ -278,6 +286,7 @@ const TransactionForm = ({
     month: `todo dia ${day}`,
     week: `${/^(sábado|domingo)/.test(weekday) ? "todo" : "toda"} ${weekday}`,
     year: `todo ${day}/${draft.date.slice(5, 7)}`,
+    day: "todo dia",
   }[every];
   const money = (value: number) => formatMoney(fromCents(value), currency);
 
@@ -418,7 +427,14 @@ const TransactionForm = ({
       />
       {periodChanged && (
         <p role="alert" className="text-destructive text-sm">
-          {weekly ? "Para mudar a semana, use Só este." : "Para mudar o mês, use Só este."}
+          {
+            {
+              month: "Para mudar o mês, use Só este.",
+              week: "Para mudar a semana, use Só este.",
+              year: "Para mudar o mês, use Só este.",
+              day: "Para mudar a data, use Só este.",
+            }[every]
+          }
         </p>
       )}
       {moving && !periodChanged && (
@@ -498,9 +514,9 @@ const TransactionForm = ({
           value={every}
           onValueChange={(picked: Every | "") => picked && set({ every: picked })}
           aria-label="Frequência"
-          className="bg-muted grid w-full grid-cols-3 rounded-2xl p-1"
+          className="bg-muted grid w-full grid-cols-4 rounded-2xl p-1"
         >
-          {(["month", "week", "year"] as const).map((value) => (
+          {(["day", "week", "month", "year"] as const).map((value) => (
             <ToggleGroupItem key={value} value={value} className={chip}>
               {EVERY_LABELS[value]}
             </ToggleGroupItem>
@@ -845,10 +861,12 @@ export const TransactionSheet = ({
             return toast.success(
               `Série ajustada com sucesso para ${fields.repeat_months} ${UNITS[every].many} ${UNITS[every].future}.`,
             );
-          if (moving)
-            return toast.success(
-              `Série movida para ${every === "week" ? weekdayName(fields.date) : `o dia ${Number(fields.date.slice(8))}`}`,
-            );
+          if (moving) {
+            let target = `o dia ${Number(fields.date.slice(8))}`;
+            if (every === "week") target = weekdayName(fields.date);
+            else if (every === "day") target = slashDate(fields.date);
+            return toast.success(`Série movida para ${target}`);
+          }
           done(scope && scope !== "this" ? "Série atualizada" : "Lançamento atualizado");
         },
         onError: (error) =>

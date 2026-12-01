@@ -4,7 +4,7 @@ import { OPEN_LABEL, repeatSummary, resizeLine, seriesEnd } from "./series-step"
 
 describe("OPEN_LABEL", () => {
   it("names an open series by its step", () => {
-    expect(OPEN_LABEL).toEqual({ month: "Todo mês", week: "Toda semana", year: "Todo ano" });
+    expect(OPEN_LABEL).toEqual({ month: "Todo mês", week: "Toda semana", year: "Todo ano", day: "Todo dia" });
   });
 });
 
@@ -13,6 +13,7 @@ describe("repeatSummary", () => {
     expect(repeatSummary("month", "2026-11-10", 12)).toBe("repete todo dia 10 até out 2027");
     expect(repeatSummary("week", "2026-11-12", 8)).toBe("repete toda semana até 31 dez 2026");
     expect(repeatSummary("year", "2027-11-10", 11)).toBe("repete todo ano em 10 nov até 2037");
+    expect(repeatSummary("day", "2026-11-28", 5)).toBe("repete todo dia até 2 dez 2026");
   });
 });
 
@@ -31,5 +32,9 @@ describe("resizeLine", () => {
 
   it("ends a weekly series across the new year", () => {
     expect(seriesEnd("week", "2026-12-31", 2)).toBe("14/01/2027");
+  });
+
+  it("ends a daily series one day at a time", () => {
+    expect(seriesEnd("day", "2026-12-30", 3)).toBe("02/01/2027");
   });
 });

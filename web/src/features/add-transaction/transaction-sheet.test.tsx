@@ -1746,7 +1746,7 @@ describe("TransactionSheet", () => {
     };
     const weekly = { [`PATCH /api/transactions/${WEEKLY.id}`]: { status: 200, body: WEEKLY } };
 
-    it("picks Mensal, Semanal or Anual under Repetir: the summary follows and the POST carries the step", async () => {
+    it("picks Mensal, Semanal, Anual or Diária under Repetir: the summary follows and the POST carries the step", async () => {
       const { sent } = setup();
 
       await userEvent.type(await screen.findByLabelText(/^Valor d/), "15000");
@@ -1758,6 +1758,8 @@ describe("TransactionSheet", () => {
       expect(screen.getByText("12× de R$ 150,00 · repete toda semana até 21 jan 2027")).toBeInTheDocument();
       await userEvent.click(screen.getByRole("radio", { name: "Anual" }));
       expect(screen.getByText("12× de R$ 150,00 · repete todo ano em 5 nov até 2037")).toBeInTheDocument();
+      await userEvent.click(screen.getByRole("radio", { name: "Diária" }));
+      expect(screen.getByText("12× de R$ 150,00 · repete todo dia até 16 nov 2026")).toBeInTheDocument();
       await userEvent.click(screen.getByRole("radio", { name: "Semanal" }));
       await userEvent.click(screen.getByRole("radio", { name: "3" }));
       expect(screen.getByText("3× de R$ 150,00 · repete toda semana até 19 nov 2026")).toBeInTheDocument();

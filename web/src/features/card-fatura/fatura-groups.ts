@@ -11,7 +11,7 @@ export type FaturaRow = { key: string; title: string; caption: string; amount: s
 export type FaturaGroup = { label: Label; total: string; share: number; rows: FaturaRow[] };
 
 const LABELS: Label[] = ["Assinaturas", "Parcelas", "Compras"];
-const PER_YEAR = { month: 12, week: 52, year: 1 } as const;
+const PER_YEAR = { month: 12, week: 52, year: 1, day: 365 } as const;
 
 const labelOf = ({ series }: Transaction): Label => {
   if (!series) return "Compras";

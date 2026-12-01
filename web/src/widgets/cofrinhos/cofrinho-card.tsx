@@ -124,6 +124,7 @@ const InfoChip = ({ cofrinho, today }: { cofrinho: Cofrinho; today: string }) =>
       month: `todo dia ${String(next.day).padStart(2, "0")}`,
       week: WEEKLY[new Date(next.date).getUTCDay()],
       year: `todo ano em ${day}/${month}`,
+      day: "todo dia",
     };
     return (
       <p className={chip}>

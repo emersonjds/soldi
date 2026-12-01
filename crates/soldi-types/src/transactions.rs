@@ -55,6 +55,7 @@ pub enum RepeatEvery {
     Month,
     Week,
     Year,
+    Day,
 }
 
 impl RepeatEvery {
@@ -63,6 +64,7 @@ impl RepeatEvery {
             RepeatEvery::Month => "month",
             RepeatEvery::Week => "week",
             RepeatEvery::Year => "year",
+            RepeatEvery::Day => "day",
         }
     }
 }

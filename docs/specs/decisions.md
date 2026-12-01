@@ -525,3 +525,7 @@ A cofrinho's balance counts its deposits minus resgates from the opening date up
 ## D59 — A cofrinho stays in Economia; a used category never becomes one (2026-11-30, owner sweep, SOL-193)
 
 A cofrinho's parent is always Economia: moving it to another group or making it a group is refused (`cofrinho-stays`), so its deposits and resgates keep counting as Guardado and D57/D58 keep guarding it. A category that already has entries cannot move under Economia (`category-has-entries`): its history stays Gastos instead of turning into a resgatável balance. Trade-off: turning a used category into a cofrinho means creating a new cofrinho. Detail: `docs/specs/cards/SOL-193.md`.
+
+## D60 — A series may also repeat daily, one day apart (2026-12-01, owner request; extends D32)
+
+`repeat_every` takes `"day"` alongside `"month"`, `"week"` and `"year"`, for day-rate work (pedreiros, diaristas) that logs an Entrada each day worked. D19/D20 apply the same way as the weekly step: daily members sit one day apart and grow one day after the last; `open_ended` (Sempre) works the same as the other steps. Unlike week/month/year, a daily member's "period" is the day itself, so `following`/`all` never move a daily series' date (`must stay in this entry's day when the series moves`) — only `Só este` changes a single member's date; growth and length changes work normally. Parcelas stay monthly, unchanged by D32. Migration: `transactions.series_every`'s CHECK gains `'day'`.
