@@ -2,6 +2,8 @@
 
 Personal-finance thermometer: a web product that replaces the owner's `Termômetro.xlsx` (daily income, bills and day-to-day spending, a running balance colored by tier, month performance, savings) and adds categories, recurring bills and a projected end-of-month balance. Multi-user, pt-BR, BRL. Global rules in `~/.claude/CLAUDE.md` apply; this file holds only the delta.
 
+**Backend migration (D62, epic SOL-200):** the Rust server in `crates/` is being rewritten in `../soldi-api` (Node.js, Fastify, Drizzle). It keeps serving production until the cutover (SOL-221) and is deleted afterwards (SOL-223). Meanwhile: no contract or schema change unless unavoidable, and an unavoidable migration is re-pulled into soldi-api the same day. Sibling repositories: `soldi-api`, `soldi-app`.
+
 ## Backlog: cards live in santi
 
 - Project `SOL` on the santi tracker (`santi backlog SOL`, `santi issues create SOL …`, `santi issues edit|move SOL-<n> …`; token from `santi login`). Never Jira.
@@ -13,7 +15,7 @@ Personal-finance thermometer: a web product that replaces the owner's `Termômet
 1. Card → In Progress; worktree `../soldi-<n>` on `feat|fix|chore/SOL-<n>-<summary>` from `developer`.
 2. Design panel for anything a user sees: `product`, `ux` and `finance` vote on every open question, `architect` challenges on data, performance and readability; winner, trade-off and acceptance criteria (every state) go to `docs/specs/cards/SOL-<n>.md`. Cross-cutting outcomes get a D-entry in `docs/specs/decisions.md`. Implementers never decide UX alone.
 3. Build: `backend` → `designer` (tokens, components, motion) → `web`, TDD; the prompt names the model file to copy and the card brief.
-4. Review: `qa` when risky (auth, migration, contract, user isolation, > ~200 lines); `pixel` checks screenshots at 375 and 1440, light and dark, against the brief. Findings fixed on the same branch by a fresh agent.
+4. Review: `qa` when risky (auth, migration, contract, user isolation, > ~200 lines); widths are asserted in the card's e2e (`expectNoClipped` at 375, 1024, 1280, 1440); `pixel` only for a new component or token, one screen, 375 and 1440, light (`~/.claude/rules/visual-verification.md`). Findings fixed on the same branch by a fresh agent.
 5. Merge to `developer`; bump semver in `Cargo.toml`, `web/package.json` and `CHANGELOG.md`, then refresh the `web/openapi.json` version with `UPDATE_OPENAPI=1 SQLX_OFFLINE=true cargo test -p soldi-server --test openapi`; PR `developer` → `main`, merged when CI is green; tag `vX.Y.Z` (Railway deploys `main`). Card → Done with a comment: what shipped, deviations, follow-up cards.
 
 ## Layout
