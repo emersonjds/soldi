@@ -7,7 +7,7 @@ version = "0.81.0"
 edition = "2024"
 rust-version = "1.97"
 license = "AGPL-3.0-only"
-repository = "https://github.com/emersonjds/soldi"
+repository = "https://github.com/emersonjds/soldi-web"
 
 [workspace.dependencies]
 soldi-types = { path = "crates/soldi-types" }
