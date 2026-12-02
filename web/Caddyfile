@@ -1,0 +1,56 @@
+# D64: the Next.js export and /api behind one origin; parity with crates/soldi-server (web.rs, lib.rs). Rules: SOL-219.
+{
+	admin off
+	auto_https off
+}
+
+(page_headers) {
+	header {
+		?X-Content-Type-Options nosniff
+		?Referrer-Policy strict-origin-when-cross-origin
+		?Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		?X-Frame-Options DENY
+		?Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()"
+	}
+	import csp.caddy
+	encode zstd gzip
+}
+
+:{$PORT} {
+	@www header_regexp www Host ^www\.(.+)$
+	redir @www https://{re.www.1}{uri} 308
+
+	import page_headers
+
+	@api expression path('/api', '/api/*') || !method('GET', 'HEAD')
+	handle @api {
+		# Railway's edge is the only client: pass its X-Forwarded-* through instead of Caddy's own (C7).
+		reverse_proxy {$SOLDI_API_UPSTREAM} {
+			header_up X-Forwarded-For {http.request.header.X-Forwarded-For}
+			header_up X-Forwarded-Proto {http.request.header.X-Forwarded-Proto}
+		}
+	}
+
+	handle {
+		root * /srv
+		@folder path_regexp ^/.+/$
+		@page {
+			path_regexp /[^/.]*$
+			file {path} {path}.html {path}/index.html /index.html
+		}
+		route {
+			uri @folder strip_suffix /
+			rewrite @page {file_match.relative}
+			file_server
+		}
+	}
+
+	handle_errors 404 {
+		import page_headers
+		root * /srv
+		rewrite * /404.html
+		file_server {
+			status 404
+		}
+	}
+}
