@@ -2595,9 +2595,10 @@ async fn d36_open_ended_is_for_entradas_and_diario_alone(pool: PgPool) {
 async fn trim(pool: &PgPool, series: &Value) {
     sqlx::query(
         "DELETE FROM transactions WHERE series_id = $1::uuid
-           AND date > (now() AT TIME ZONE 'America/Sao_Paulo')::date + interval '1 month'",
+           AND date > $2::date + interval '1 month'",
     )
     .bind(series["series"]["id"].as_str().unwrap())
+    .bind(today())
     .execute(pool)
     .await
     .unwrap();

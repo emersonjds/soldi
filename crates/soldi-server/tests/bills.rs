@@ -2608,12 +2608,8 @@ async fn d55_a_failing_catch_up_answers_without_server_detail(pool: PgPool) {
     assert!(!line.contains("secret"), "{line}");
 }
 
-/// The day before today in São Paulo by the database clock, the one `bills::repo::update` reads.
-async fn yesterday_in_db(pool: &PgPool) -> chrono::NaiveDate {
-    sqlx::query_scalar("SELECT (now() AT TIME ZONE 'America/Sao_Paulo')::date - 1")
-        .fetch_one(pool)
-        .await
-        .unwrap()
+fn yesterday() -> chrono::NaiveDate {
+    today() - chrono::Days::new(1)
 }
 
 #[sqlx::test]
@@ -2628,20 +2624,14 @@ async fn d55_retomar_and_variable_off_restart_from_yesterday(pool: PgPool) {
 
     let (status, resumed) = ana.patch(&uri, json!({ "active": true })).await;
     assert_eq!(status, StatusCode::OK, "{resumed}");
-    assert_eq!(
-        auto_paid_through(&pool, &created).await,
-        yesterday_in_db(&pool).await
-    );
+    assert_eq!(auto_paid_through(&pool, &created).await, yesterday());
     ana.patch(&uri, json!({ "variable": true })).await;
     assert_eq!(auto_paid_through(&pool, &created).await, today());
     ana.patch(&uri, json!({ "name": "Casa" })).await;
     assert_eq!(auto_paid_through(&pool, &created).await, today());
     let (status, fixed) = ana.patch(&uri, json!({ "variable": false })).await;
     assert_eq!(status, StatusCode::OK, "{fixed}");
-    assert_eq!(
-        auto_paid_through(&pool, &created).await,
-        yesterday_in_db(&pool).await
-    );
+    assert_eq!(auto_paid_through(&pool, &created).await, yesterday());
 }
 
 fn next_month() -> chrono::NaiveDate {

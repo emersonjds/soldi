@@ -1196,46 +1196,57 @@ async fn sol_174_one_gastos_and_one_guardado_on_mes_meu_ano_and_para_onde_vai(po
 #[sqlx::test]
 async fn sol_187_gastos_counts_one_parcela_per_month(pool: PgPool) {
     let ana = TestApp::signed_in(pool, "ana@example.com").await;
-    ana.open_at("0", "2026-09-01").await;
+    // A past month whose previous month is in the same year; the sofá plan still ends after today.
+    let this_month = soldi_server::today_sao_paulo().with_day(1).unwrap();
+    let back = if this_month.month() == 2 { 2 } else { 1 };
+    let shown = this_month - chrono::Months::new(back);
+    let (key, before) = (
+        shown.format("%Y-%m").to_string(),
+        (shown - chrono::Months::new(1)).format("%Y-%m").to_string(),
+    );
+    ana.open_at("0", &(shown - chrono::Months::new(2)).to_string())
+        .await;
     let porto = card(&ana, "Porto").await;
     let mercado = ana.category_id("Mercado").await;
     let (status, created) = ana
         .post(
             "/api/transactions",
-            json!({ "date": "2026-10-20", "amount": "12000.00", "kind": "daily",
+            json!({ "date": format!("{before}-20"), "amount": "12000.00", "kind": "daily",
                     "category_id": mercado, "card_id": porto, "installments": 10 }),
         )
         .await;
     assert_eq!(status, StatusCode::CREATED, "{created}");
-    spend(&ana, &porto, "2026-11-08", "300.00").await;
+    spend(&ana, &porto, &format!("{key}-08"), "300.00").await;
     let luz = ana.category_id("Luz").await;
     let (status, sofa) = ana
         .post(
             "/api/bills",
             json!({ "name": "Sofá", "amount": "500", "due_day": 15, "category_id": luz,
-                    "installments": 6, "last_month": "2027-03-01" }),
+                    "installments": 6, "last_month": (shown + chrono::Months::new(4)).to_string() }),
         )
         .await;
     assert_eq!(status, StatusCode::CREATED, "{sofa}");
     let sofa = sofa["id"].as_str().unwrap().to_string();
-    log(&ana, "2026-11-05", "income", "6000.00", "Salário").await;
-    log(&ana, "2026-11-12", "daily", "100.00", "Mercado").await;
+    log(&ana, &format!("{key}-05"), "income", "6000.00", "Salário").await;
+    log(&ana, &format!("{key}-12"), "daily", "100.00", "Mercado").await;
     for (bill, date, amount) in [
-        (&porto, "2026-11-10", "1200.00"),
-        (&sofa, "2026-11-15", "500.00"),
+        (&porto, format!("{key}-10"), "1200.00"),
+        (&sofa, format!("{key}-15"), "500.00"),
     ] {
         let (status, paid) = ana
             .post(
-                &format!("/api/bills/{bill}/pay?month=2026-11"),
+                &format!("/api/bills/{bill}/pay?month={key}"),
                 json!({ "date": date, "amount": amount }),
             )
             .await;
         assert_eq!(status, StatusCode::CREATED, "{paid}");
     }
 
-    let (_, month) = ana.get("/api/months/2026-11").await;
-    let (_, report) = ana.get("/api/reports/categories?month=2026-11").await;
-    let (_, year) = year_report(&ana, "2026").await;
+    let (_, month) = ana.get(&format!("/api/months/{key}")).await;
+    let (_, report) = ana
+        .get(&format!("/api/reports/categories?month={key}"))
+        .await;
+    let (_, year) = year_report(&ana, &shown.year().to_string()).await;
 
     assert_eq!(
         money_cents(&month["totals"]["spent"]),
@@ -1246,6 +1257,6 @@ async fn sol_187_gastos_counts_one_parcela_per_month(pool: PgPool) {
     assert_eq!(money_cents(&report["spent_total"]), 210_000);
     assert_eq!(
         amounts(&year["top_months"], "month")[..2],
-        [pair("2026-11", "2100.00"), pair("2026-10", "1200.00")]
+        [pair(&key, "2100.00"), pair(&before, "1200.00")]
     );
 }
