@@ -553,3 +553,7 @@ Until the cutover: no contract or schema change unless unavoidable; an unavoidab
 ## D63 — Biome and one .editorconfig in soldi-web, soldi-api and soldi-app (2026-12-01, owner; SOL-225, SOL-226, SOLM-56)
 
 Biome formats and lints the three repositories, with the same formatter block (2 spaces, LF, 120 columns, double quotes, semicolons, trailing commas `all`, `useEditorconfig: true`); each repo adds only its linter domains (`next`/`react` in web, `react` in the app, none in the API). The `[*]` and `[*.md]` sections of `.editorconfig` are identical in the three; soldi-web keeps its `[*.rs]` section until SOL-223. Every package has the same scripts: `lint` (`biome check`), `format` (`biome check --write`), `format:check` (`biome format`). The app's Prettier and ESLint setup is replaced in SOLM-56.
+
+## D64 — soldi-web is Caddy plus the static export; /api is reverse-proxied (2026-12-02, owner; SOL-219)
+
+The web runs as its own image (`web/Dockerfile`): Caddy serves the Next.js export and reverse-proxies `/api` and every write to `SOLDI_API_UPSTREAM` (the Rust server until the cutover, soldi-api after), so the browser keeps one origin for the `__Host-` cookie and `connect-src 'self'`. Caddy keeps the Rust server's web rules (`web/Caddyfile`, checked by `web/scripts/check-image.sh`) and passes the edge's `X-Forwarded-For` and `X-Forwarded-Proto` through untouched. D40 still holds: the inline-script hashes are computed at build time (`web/scripts/csp-hashes.mjs`) instead of at boot. The root `Dockerfile` stays until SOL-223.
