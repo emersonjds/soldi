@@ -527,7 +527,7 @@ async fn sol161_a_running_parcelada_becomes_a_fixa_with_no_end(pool: PgPool) {
 #[sqlx::test]
 async fn sol161_a_parcelada_ending_this_month_owes_next_month(pool: PgPool) {
     let ana = TestApp::signed_in(pool.clone(), "ana@example.com").await;
-    ana.open_at("1000", "2026-11-01").await;
+    ana.open_at("1000", &this_month().to_string()).await;
     let next = this_month() + chrono::Months::new(1);
     let plan = create(
         &ana,
@@ -2680,7 +2680,9 @@ fn refused_as(status: StatusCode, problem: &serde_json::Value, slug: &str) {
 
 #[sqlx::test]
 async fn d56_a_months_own_amount_and_skip_show_in_that_month_only(pool: PgPool) {
-    let (ana, rent) = ana_with_rent(pool).await;
+    let (ana, rent) = ana_with_rent(pool.clone()).await;
+    // Today's month owes the rent from day 5 on; owing from next month keeps the projection at 1000.00 on any day.
+    set_active_since(&pool, &next_month().to_string()).await;
 
     let own = json!({ "amount": "2300.00", "skipped": false });
     let (status, body) = ana.put(&month_uri(&rent, next_month()), own).await;
