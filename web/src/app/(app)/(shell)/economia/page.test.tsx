@@ -8,6 +8,7 @@ import type { Schemas } from "@/shared/api/client";
 import { setSearch } from "@/test/next-navigation";
 import { renderWithQuery } from "@/test/render";
 import {
+  BILL_LUZ,
   COFRINHO_RESERVA,
   COFRINHO_SEM_OBJETIVO,
   COFRINHO_VIAGEM,
@@ -779,6 +780,72 @@ describe("Cofrinhos", () => {
         await screen.findByText("Exclua a conta fixa que guarda neste cofrinho antes de excluí-lo."),
       ).toBeInTheDocument();
       expect(await region("Viagem")).toBeInTheDocument();
+    });
+
+    it("refuses up front, without Desfazer, when a conta fixa saves into it", async () => {
+      const requests = open({
+        ...replies({ status: 204 }),
+        "GET /api/bills": { status: 200, body: [{ ...BILL_LUZ, category_id: VIAGEM.id }] },
+      });
+      await waitFor(() =>
+        expect(sent(requests, "GET").some((request) => new URL(request.url).pathname === "/api/bills")).toBe(true),
+      );
+
+      await archive();
+
+      expect(
+        await screen.findByText("Exclua a conta fixa que guarda neste cofrinho antes de excluí-lo."),
+      ).toBeInTheDocument();
+      expect(screen.queryByText("Cofrinho excluído")).not.toBeInTheDocument();
+      expect(await region("Viagem")).toBeInTheDocument();
+      act(() => vi.advanceTimersByTime(6000));
+      expect(sent(requests, "DELETE")).toHaveLength(0);
+    });
+
+    it("sends the pending delete at once, with keepalive, when the page goes away", async () => {
+      const requests = open(replies({ status: 204 }));
+
+      await archive();
+      await screen.findByText("Cofrinho excluído");
+      act(() => {
+        window.dispatchEvent(new Event("pagehide"));
+      });
+
+      await waitFor(() => expect(sent(requests, "DELETE")).toHaveLength(1));
+      expect(sent(requests, "DELETE")[0].keepalive).toBe(true);
+      act(() => vi.advanceTimersByTime(6000));
+      await waitFor(() => expect(screen.queryByText("Cofrinho excluído")).not.toBeInTheDocument());
+      expect(sent(requests, "DELETE")).toHaveLength(1);
+    });
+
+    it("sends the pending delete when the tab is hidden", async () => {
+      const requests = open(replies({ status: 204 }));
+      const visibility = vi.spyOn(document, "visibilityState", "get");
+
+      await archive();
+      await screen.findByText("Cofrinho excluído");
+      visibility.mockReturnValue("visible");
+      act(() => {
+        document.dispatchEvent(new Event("visibilitychange"));
+      });
+      expect(sent(requests, "DELETE")).toHaveLength(0);
+      visibility.mockReturnValue("hidden");
+      act(() => {
+        document.dispatchEvent(new Event("visibilitychange"));
+      });
+
+      await waitFor(() => expect(sent(requests, "DELETE")).toHaveLength(1));
+      visibility.mockRestore();
+    });
+
+    it("sends the pending delete when leaving the page", async () => {
+      const requests = open(replies({ status: 204 }));
+
+      await archive();
+      await screen.findByText("Cofrinho excluído");
+      view.unmount();
+
+      await waitFor(() => expect(sent(requests, "DELETE")).toHaveLength(1));
     });
 
     it("says when archiving fails otherwise", async () => {
