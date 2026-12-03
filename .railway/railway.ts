@@ -11,7 +11,8 @@ export default defineRailway(() => {
       buildEnvironment: "V3",
       builder: "DOCKERFILE",
       dockerfilePath: "Dockerfile",
-      watchPatterns: ["crates/**", "web/**", ".sqlx/**", "Cargo.toml", "Cargo.lock", "Dockerfile", ".railway/**"],
+      // No watchPatterns (cleared on Railway): scripts/release.sh uploads `web/` with `railway up`, and Railway
+      // matches patterns against the repo root, so any pattern marks the upload SKIPPED (SOL-242).
     },
     healthcheck: "/api/health",
     healthcheckTimeout: 120,
