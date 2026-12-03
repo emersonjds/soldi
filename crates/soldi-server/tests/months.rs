@@ -266,14 +266,18 @@ async fn rule_1_end_to_end_unpaid_then_paid_then_unpaid(pool: PgPool) {
 
 #[sqlx::test]
 async fn rules_6_8_and_9_due_dates_clamp_and_past_months_stay_overdue(pool: PgPool) {
+    use chrono::Datelike;
     let user = TestApp::signed_in(pool.clone(), "ana@example.com").await;
     open_at(&user, "1000", "2026-09-01").await;
     add_bill(&user, "Cartão", "300", 31, "Cartão").await;
     add_bill(&user, "Luz", "100", 1, "Luz").await;
     owing_since(&pool, "2026-09-01").await;
+    let common_year = (soldi_server::today_sao_paulo().year() + 1..)
+        .find(|year| chrono::NaiveDate::from_ymd_opt(*year, 2, 29).is_none())
+        .unwrap();
 
     let (_, october) = user.get("/api/months/2026-10").await;
-    let (_, february) = user.get("/api/months/2027-02").await;
+    let (_, february) = user.get(&format!("/api/months/{common_year}-02")).await;
     let (_, current) = user
         .get(&format!(
             "/api/months/{}",
@@ -299,7 +303,7 @@ async fn rules_6_8_and_9_due_dates_clamp_and_past_months_stay_overdue(pool: PgPo
         [("2026-10-01".into(), true), ("2026-10-31".into(), true)]
     );
     assert_eq!(october["projected_balance"], "600.00");
-    assert_eq!(rows(&february)[1].0, "2027-02-28");
+    assert_eq!(rows(&february)[1].0, format!("{common_year}-02-28"));
     assert!(!rows(&february)[1].1);
     let first_due = current["bills_of_month"][0]["due_date"].as_str().unwrap();
     assert_eq!(
@@ -712,52 +716,47 @@ fn row(name: &str, amount: &str, due: &str, paid: bool) -> (String, String, Stri
 async fn d28_card_spends_move_the_balance_on_the_faturas_due_date_only(pool: PgPool) {
     let ana = TestApp::signed_in(pool.clone(), "ana@example.com").await;
     let bia = ana.another_user("bia@example.com").await;
-    open_at(&ana, "1000", "2026-11-01").await;
-    open_at(&bia, "1000", "2026-11-01").await;
+    let first = format!("{}-01", month_ahead(0));
+    open_at(&ana, "1000", &first).await;
+    open_at(&bia, "1000", &first).await;
     let porto = card(&ana, "Porto").await;
     let nubank = card(&bia, "Nubank").await;
-    spend(&ana, "2026-11-02", "50", &porto).await;
-    spend(&ana, "2026-11-04", "30", &porto).await;
-    spend(&bia, "2026-11-02", "70", &nubank).await;
-    owing_since(&pool, "2026-12-01").await;
+    spend(&ana, &format!("{}-02", month_ahead(1)), "50", &porto).await;
+    spend(&ana, &format!("{}-04", month_ahead(1)), "30", &porto).await;
+    spend(&bia, &format!("{}-02", month_ahead(1)), "70", &nubank).await;
+    owing_since(&pool, &format!("{}-01", month_ahead(2))).await;
 
-    let (status, november) = ana.get("/api/months/2026-11").await;
-    let (_, december) = ana.get("/api/months/2026-12").await;
-    let (_, theirs) = bia.get("/api/months/2026-11").await;
+    let (status, month) = ana.get(&format!("/api/months/{}", month_ahead(1))).await;
+    let (_, next) = ana.get(&format!("/api/months/{}", month_ahead(2))).await;
+    let (_, theirs) = bia.get(&format!("/api/months/{}", month_ahead(1))).await;
 
-    assert_eq!(status, StatusCode::OK, "{november}");
-    assert_eq!(
-        faturas(&november),
-        [row("Porto", "50.00", "2026-11-10", false)]
-    );
+    assert_eq!(status, StatusCode::OK, "{month}");
+    assert_eq!(faturas(&month), [row("Porto", "50.00", &due(1), false)]);
+    assert_eq!(month["bills_of_month"][0]["lands_on"], json!(due(1)));
+    let days = month["days"].as_array().unwrap().len();
     assert!(
-        balances(&november, 30)
+        balances(&month, days)
             .iter()
             .all(|balance| *balance == "1000.00")
     );
-    assert_eq!(november["totals"]["spent"], "80.00");
-    assert_eq!(november["projected_balance"], "950.00");
-    assert_eq!(
-        faturas(&december),
-        [row("Porto", "30.00", "2026-12-10", false)]
-    );
-    assert_eq!(december["projected_balance"], "920.00");
-    assert_eq!(
-        faturas(&theirs),
-        [row("Nubank", "70.00", "2026-11-10", false)]
-    );
+    assert_eq!(month["totals"]["spent"], "80.00");
+    assert_eq!(month["projected_balance"], "950.00");
+    assert_eq!(faturas(&next), [row("Porto", "30.00", &due(2), false)]);
+    assert_eq!(next["bills_of_month"][0]["lands_on"], json!(due(2)));
+    assert_eq!(next["projected_balance"], "920.00");
+    assert_eq!(faturas(&theirs), [row("Nubank", "70.00", &due(1), false)]);
     assert_eq!(theirs["projected_balance"], "930.00");
 
     let (status, entry) = ana
         .post(
-            &format!("/api/bills/{porto}/pay?month=2026-11"),
-            json!({ "date": "2026-11-10", "amount": "52" }),
+            &format!("/api/bills/{porto}/pay?month={}", month_ahead(1)),
+            json!({ "date": due(1), "amount": "52" }),
         )
         .await;
     assert_eq!(status, StatusCode::CREATED, "{entry}");
-    let (_, paid) = ana.get("/api/months/2026-11").await;
+    let (_, paid) = ana.get(&format!("/api/months/{}", month_ahead(1))).await;
 
-    assert_eq!(faturas(&paid), [row("Porto", "52.00", "2026-11-10", true)]);
+    assert_eq!(faturas(&paid), [row("Porto", "52.00", &due(1), true)]);
     assert_eq!(balances(&paid, 10)[8..], ["1000.00", "948.00"]);
     assert_eq!(paid["totals"]["spent"], "80.00");
     assert_eq!(paid["projected_balance"], "948.00");
@@ -861,57 +860,65 @@ async fn d30a_an_underpaid_fatura_carries_its_rest_into_the_next_one(pool: PgPoo
 #[sqlx::test]
 async fn d28_a_december_spend_after_closing_is_januarys_fatura(pool: PgPool) {
     let ana = TestApp::signed_in(pool, "ana@example.com").await;
-    open_at(&ana, "1000", "2026-11-01").await;
+    open_at(&ana, "1000", &format!("{}-01", month_ahead(0))).await;
+    let (year, next) = (coming_year(), coming_year() + 1);
     let porto = card(&ana, "Porto").await;
-    spend(&ana, "2026-12-02", "20", &porto).await;
-    spend(&ana, "2026-12-05", "40", &porto).await;
+    spend(&ana, &format!("{year}-12-02"), "20", &porto).await;
+    spend(&ana, &format!("{year}-12-05"), "40", &porto).await;
 
-    let december = view(&ana, "2026-12").await;
-    let january = view(&ana, "2027-01").await;
+    let december = view(&ana, &format!("{year}-12")).await;
+    let january = view(&ana, &format!("{next}-01")).await;
 
     assert_eq!(
         faturas(&december),
-        [row("Porto", "20.00", "2026-12-10", false)]
+        [row("Porto", "20.00", &format!("{year}-12-10"), false)]
     );
     assert_eq!(
         faturas(&january),
-        [row("Porto", "40.00", "2027-01-10", false)]
+        [row("Porto", "40.00", &format!("{next}-01-10"), false)]
     );
     assert_eq!(january["projected_balance"], "940.00");
+}
+
+/// The year of the first December after today's month.
+fn coming_year() -> i32 {
+    use chrono::Datelike;
+    (soldi_server::today_sao_paulo() + chrono::Months::new(1)).year()
 }
 
 #[sqlx::test]
 async fn d28_a_card_parcela_lands_one_fatura_each_month(pool: PgPool) {
     let ana = TestApp::signed_in(pool, "ana@example.com").await;
-    open_at(&ana, "1000", "2026-11-01").await;
+    open_at(&ana, "1000", &format!("{}-01", month_ahead(0))).await;
+    let (year, next) = (coming_year(), coming_year() + 1);
     let porto = card(&ana, "Porto").await;
     let mercado = ana.category_id("Mercado").await;
     let (status, created) = ana
         .post(
             "/api/transactions",
-            json!({ "date": "2026-11-05", "amount": "90", "kind": "daily", "installments": 3,
+            json!({ "date": format!("{year}-11-05"), "amount": "90", "kind": "daily", "installments": 3,
                     "category_id": mercado, "card_id": porto }),
         )
         .await;
     assert_eq!(status, StatusCode::CREATED, "{created}");
 
-    let november = view(&ana, "2026-11").await;
-    let december = view(&ana, "2026-12").await;
-    let january = view(&ana, "2027-01").await;
-    let february = view(&ana, "2027-02").await;
+    let november = view(&ana, &format!("{year}-11")).await;
+    let december = view(&ana, &format!("{year}-12")).await;
+    let january = view(&ana, &format!("{next}-01")).await;
+    let february = view(&ana, &format!("{next}-02")).await;
 
     assert_eq!(faturas(&november), []);
     assert_eq!(
         faturas(&december),
-        [row("Porto", "30.00", "2026-12-10", false)]
+        [row("Porto", "30.00", &format!("{year}-12-10"), false)]
     );
     assert_eq!(
         faturas(&january),
-        [row("Porto", "30.00", "2027-01-10", false)]
+        [row("Porto", "30.00", &format!("{next}-01-10"), false)]
     );
     assert_eq!(
         faturas(&february),
-        [row("Porto", "30.00", "2027-02-10", false)]
+        [row("Porto", "30.00", &format!("{next}-02-10"), false)]
     );
     assert_eq!(february["projected_balance"], "910.00");
 }
@@ -970,31 +977,25 @@ async fn d28_the_forecast_drops_a_card_spend_on_its_fatura_due_date(pool: PgPool
 #[sqlx::test]
 async fn d32_a_weekly_series_on_a_card_lands_each_member_in_its_own_fatura(pool: PgPool) {
     let ana = TestApp::signed_in(pool.clone(), "ana@example.com").await;
-    open_at(&ana, "1000", "2026-11-01").await;
+    open_at(&ana, "1000", &format!("{}-01", month_ahead(0))).await;
     let porto = card(&ana, "Porto").await;
     let category_id = ana.category_id("Mercado").await;
     let (status, created) = ana
         .post(
             "/api/transactions",
-            json!({ "date": "2026-11-02", "amount": "50", "kind": "daily",
+            json!({ "date": format!("{}-02", month_ahead(1)), "amount": "50", "kind": "daily",
                     "category_id": category_id, "card_id": porto,
                     "repeat_months": 4, "repeat_every": "week" }),
         )
         .await;
     assert_eq!(status, StatusCode::CREATED, "{created}");
-    owing_since(&pool, "2026-12-01").await;
+    owing_since(&pool, &format!("{}-01", month_ahead(2))).await;
 
-    let (_, november) = ana.get("/api/months/2026-11").await;
-    let (_, december) = ana.get("/api/months/2026-12").await;
+    let (_, month) = ana.get(&format!("/api/months/{}", month_ahead(1))).await;
+    let (_, next) = ana.get(&format!("/api/months/{}", month_ahead(2))).await;
 
-    assert_eq!(
-        faturas(&november),
-        [row("Porto", "50.00", "2026-11-10", false)]
-    );
-    assert_eq!(
-        faturas(&december),
-        [row("Porto", "150.00", "2026-12-10", false)]
-    );
+    assert_eq!(faturas(&month), [row("Porto", "50.00", &due(1), false)]);
+    assert_eq!(faturas(&next), [row("Porto", "150.00", &due(2), false)]);
 }
 
 async fn notes(user: &TestApp, year: &str) -> Vec<(String, Value)> {
@@ -1198,8 +1199,9 @@ async fn d36_a_fixo_salario_counts_in_every_month_ahead_without_typing(pool: PgP
     sqlx::query(
         "DELETE FROM transactions t USING users u
          WHERE u.id = t.user_id AND u.email = 'ana@example.com'
-           AND t.date > (now() AT TIME ZONE 'America/Sao_Paulo')::date + interval '1 month'",
+           AND t.date > $1::date + interval '1 month'",
     )
+    .bind(soldi_server::today_sao_paulo())
     .execute(&pool)
     .await
     .unwrap();

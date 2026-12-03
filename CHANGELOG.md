@@ -7,6 +7,14 @@ versions. This file covers the server and the web app together.
 
 ## [Unreleased]
 
+## 0.82.0
+
+> Headline: the web gets its own image
+
+### Infrastructure
+- `web/Dockerfile` builds a Caddy image that serves the static export and reverse-proxies `/api` (and every write) to `SOLDI_API_UPSTREAM`. It sends the same security headers as the Rust server, and the page CSP hashes are computed at build time instead of at boot (D64). Production still runs the Rust image until the cutover (SOL-221).
+- CI job `web-image` builds the image and checks it against the Rust server's web rules (`web/scripts/check-image.sh`).
+
 ## 0.81.0
 
 > Headline: entries can repeat every day

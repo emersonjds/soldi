@@ -246,16 +246,14 @@ async fn a_target_or_a_deadline_outside_economia_is_not_a_cofrinho(pool: PgPool)
         .await;
     assert_eq!(status, StatusCode::OK, "{moved}");
     assert_eq!(moved["target"], "100.00");
-    let (_, out) = user
+    let (status, problem) = user
         .patch(
             &format!("/api/categories/{assinaturas}"),
             json!({ "parent_id": null }),
         )
         .await;
-    assert_eq!(
-        (&out["target"], &out["deadline"]),
-        (&Value::Null, &Value::Null)
-    );
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "{problem}");
+    assert_eq!(problem["type"], "urn:soldi:error:cofrinho-stays");
 }
 
 #[sqlx::test]
