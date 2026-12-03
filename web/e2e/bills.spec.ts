@@ -276,8 +276,13 @@ test("a conta fixa pays itself on its due day; Não paguei opens it again and De
   await page.getByRole("button", { name: "Desfazer" }).click();
   await expect(check).toHaveAttribute("aria-pressed", "true");
   await expect(check).toBeEnabled();
+  // The row flips before the DELETE lands; reloading earlier aborts it and the server still has the bill paid.
+  const unpaid = page.waitForResponse(
+    (response) => response.request().method() === "DELETE" && response.url().includes("/pay"),
+  );
   await check.click();
   await expect(open).toHaveAttribute("aria-pressed", "false");
+  expect((await unpaid).ok()).toBe(true);
   await page.reload();
   await expect(open).toHaveAttribute("aria-pressed", "false");
   await expect(rent).not.toContainText("Vencido");
