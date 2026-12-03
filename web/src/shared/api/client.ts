@@ -70,3 +70,6 @@ const PROBLEMS: [slug: string, message: string][] = [
 
 /** The pt-BR copy of a refused rule more than one screen can meet; otherwise the screen's own. */
 export const problemMessage = (error: unknown) => PROBLEMS.find(([slug]) => hasProblem(error, slug))?.[1];
+
+/** The same copy for a rule the screen checks before asking the server. */
+export const problemCopy = (slug: string) => PROBLEMS.find(([each]) => each === slug)?.[1];
