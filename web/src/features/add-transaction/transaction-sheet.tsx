@@ -385,7 +385,8 @@ const TransactionForm = ({
       )}
     </div>
   );
-  const categoryField = (
+  // SOL-194: a resgate stays an Entrada in Resgate.
+  const categoryField = !transaction?.cofrinho_id && (
     <CategoryChips
       kind={draft.kind}
       chosen={category}
@@ -717,7 +718,7 @@ const TransactionForm = ({
         </>
       ) : (
         <>
-          {!transaction?.recurring_bill_id && (
+          {!transaction?.recurring_bill_id && !transaction?.cofrinho_id && (
             <ToggleGroup
               type="single"
               spacing={0}

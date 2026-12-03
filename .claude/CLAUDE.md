@@ -21,7 +21,7 @@ Personal-finance thermometer: a web product that replaces the owner's `Termômet
 ## Layout
 
 - `crates/soldi-types`: shared DTOs. `crates/soldi-server`: axum + sqlx, vertical slices (`domain.rs` pure rules, `repo.rs` sqlx, `service.rs` use cases taking `&CurrentUser`, `handler.rs` JSON API under `/api`); serves the web export from `SOLDI_WEB_DIR` (default `web/out`) at `/`.
-- `web/`: Next.js 16 app from `next-shadcn-admin-dashboard` (shadcn `radix-nova`, Tailwind 4, Biome), `output: "export"`, FSD in `web/src` (`app → widgets → features → entities → shared`, imports only downward). Calls `/api/*` only through `openapi-fetch`; the contract is the committed `web/openapi.json`. Never import across `web/` and `crates/`.
+- `web/`: Next.js 16 app from `next-shadcn-admin-dashboard` (shadcn `radix-nova`, Tailwind 4, Biome), `output: "export"`, FSD in `web/src` (`app → widgets → features → entities → shared`, imports only downward). Calls `/api/*` only through `openapi-fetch`; the contract is soldi-api's `contract/openapi.json` at the tag pinned in `gen:api` (SOL-222); `web/openapi.json` is only the Rust server's copy until SOL-223. Never import across `web/` and `crates/`.
 - Web commands (pnpm, from `web/`): `pnpm dev` (3000, proxies `/api` to 8080), `pnpm gen:api`, `pnpm typecheck`, `pnpm lint` (Biome), `pnpm test:coverage` (> 90% on 4 metrics), `pnpm e2e`, `pnpm build` (`web/out`).
 - Money: `NUMERIC(12,2)` / `rust_decimal::Decimal` / string in JSON / `Intl.NumberFormat("pt-BR")`. Never a float.
 - Every query filters by `user_id` from the session. No cross-user endpoint exists.

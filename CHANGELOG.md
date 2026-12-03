@@ -7,6 +7,16 @@ versions. This file covers the server and the web app together.
 
 ## [Unreleased]
 
+## 0.82.1
+
+> Headline: a resgate stays a resgate
+
+### Server (soldi-api 0.18.1)
+- A resgate keeps its kind and category, and `Resgate` takes only the resgates the Cofrinhos screen writes, so a cofrinho and Guardado can no longer drift apart (SOL-194).
+
+### Web
+- Editing a resgate no longer offers Tipo or Categoria; Valor, Data and Observação still change.
+
 ## 0.82.0
 
 > Headline: the web gets its own image

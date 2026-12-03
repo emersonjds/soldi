@@ -1,6 +1,6 @@
 {
   "name": "soldi-web",
-  "version": "0.82.0",
+  "version": "0.82.1",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -11,7 +11,7 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:tz": "TZ=Pacific/Kiritimati vitest run src/shared/ui/date-",
-    "gen:api": "openapi-typescript openapi.json -o src/shared/api/schema.d.ts",
+    "gen:api": "openapi-typescript https://raw.githubusercontent.com/emersonjds/soldi-api/v0.18.0/contract/openapi.json -o src/shared/api/schema.d.ts",
     "e2e": "playwright test",
     "format:check": "biome format"
   },

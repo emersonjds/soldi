@@ -959,10 +959,13 @@ describe("TransactionSheet", () => {
     expect(await screen.findByText("Um pagamento de conta fixa continua sendo Saída.")).toBeInTheDocument();
   });
 
-  it("offers no Repetir for a resgate", async () => {
+  it("offers no Repetir, Tipo or Categoria for a resgate", async () => {
     setup({ transaction: { ...TRANSACTIONS[2], cofrinho_id: "c1" }, billSheet });
 
     expect(await screen.findByRole("dialog", { name: "Editar lançamento" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Observação")).toBeInTheDocument();
+    expect(screen.queryByRole("radiogroup", { name: "Tipo" })).not.toBeInTheDocument();
+    expect(screen.queryByText("Categoria")).not.toBeInTheDocument();
     expect(screen.queryByRole("switch", { name: "Recorrente" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Editar conta" })).not.toBeInTheDocument();
     expect(screen.queryByText("A conta deste pagamento foi excluída.")).not.toBeInTheDocument();
