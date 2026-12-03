@@ -2,8 +2,10 @@
 # Usage: scripts/release.sh X.Y.Z "PR title"
 # Run on an up-to-date `developer` whose CHANGELOG.md already has a `## X.Y.Z` section.
 # Bumps the versions, refreshes web/openapi.json, opens and merges the release PR once CI is
-# green, tags `vX.Y.Z`, deploys the tag with `railway up` (Railway does not deploy `main` by
-# itself) and waits until production serves the new version. Prints one line per step.
+# green, tags `vX.Y.Z` and deploys the tag's `web/` (the Caddy image, D64) to the `soldi` service
+# with `railway up --ci`, which fails unless the build and the health check pass (Railway does not
+# deploy `main` by itself). Since SOL-221 the API is soldi-api; the Rust server in `soldi-rust`
+# is only the rollback target and is not redeployed. Prints one line per step.
 set -euo pipefail
 
 version=${1:?usage: scripts/release.sh X.Y.Z "PR title"}
@@ -50,14 +52,7 @@ step "merged and tagged v$version at ${sha:0:7}"
 
 worktree="$root/../soldi-release-$version"
 git worktree add -q --detach "$worktree" "v$version"
-(cd "$worktree" && railway up --ci --project d6f07f0f-e5b9-483d-bbe0-21cdd839574f \
+(cd "$worktree/web" && railway up --ci --project d6f07f0f-e5b9-483d-bbe0-21cdd839574f \
   --environment production --service soldi 2>&1 | tail -1)
 git worktree remove "$worktree"
-
-for _ in $(seq 1 12); do
-  live=$(curl -s https://getsoldi.app/api/openapi.json | jq -r .info.version)
-  [ "$live" = "$version" ] && { step "production serves $live"; exit 0; }
-  sleep 15
-done
-step "error: production still serves $live"
-exit 1
+step "production web deployed from v$version"
