@@ -7,6 +7,10 @@ versions. This file covers the server and the web app together.
 
 ## [Unreleased]
 
+## 0.82.2
+
+- Releases deploy the web again: the `soldi` service no longer carries the Rust-era watch patterns that made every `railway up` from `web/` end SKIPPED, and `scripts/release.sh` waits for the deployment to reach SUCCESS (and fails on SKIPPED, FAILED or CRASHED) instead of hanging. It also fast-forwards developer to main after the tag and no longer doubles "Release X.Y.Z:" in the PR title (SOL-242).
+
 ## 0.82.1
 
 > Headline: a resgate stays a resgate
