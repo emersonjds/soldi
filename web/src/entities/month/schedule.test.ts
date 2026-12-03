@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { Schemas } from "@/shared/api/client";
 
-import { ALL_BILLS_PAID, dueDays, nextDue, subtitleOf } from "./schedule";
+import { countedBills, dueDays, nextDue } from "./schedule";
 
 const bill = (name: string, due_date: string, rest: Partial<Schemas["BillOfMonth"]> = {}): Schemas["BillOfMonth"] => ({
   bill_id: `id-${name}`,
@@ -98,10 +98,10 @@ describe("a skipped month (D56)", () => {
   });
 
   it("leaves every bill paid when the others are", () => {
-    expect(subtitleOf([skipped, bill("Luz", "2026-11-02", { paid: true })], today)).toBe(ALL_BILLS_PAID);
+    expect(countedBills([skipped, bill("Luz", "2026-11-02", { paid: true })]).every((each) => each.paid)).toBe(true);
   });
 
-  it("never says every bill is paid when every month is skipped", () => {
-    expect(subtitleOf([skipped], today)).not.toBe(ALL_BILLS_PAID);
+  it("counts no bill when every month is skipped, so nothing reads as all paid", () => {
+    expect(countedBills([skipped])).toEqual([]);
   });
 });
