@@ -4,112 +4,35 @@
  */
 
 export interface paths {
-    "/api/auth/email-verification/confirm": {
+    "/api/health": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get?: never;
-        put?: never;
-        post: operations["confirm_email_verification"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/auth/me": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Health"];
+                    };
+                };
+            };
         };
-        get: operations["me"];
         put?: never;
         post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/auth/password-reset": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["request_password_reset"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/auth/password-reset/confirm": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["confirm_password_reset"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/auth/sign-in": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["sign_in"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/auth/sign-out": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["sign_out"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/auth/sign-out-everywhere": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["sign_out_everywhere"];
         delete?: never;
         options?: never;
         head?: never;
@@ -125,30 +48,309 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["sign_up"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["SignUp"];
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["User"];
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/bills": {
+    "/api/auth/sign-in": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get: operations["list_bills"];
+        get?: never;
         put?: never;
-        post: operations["create_bill"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["SignIn"];
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["User"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/bills/{id}": {
+    "/api/auth/sign-out": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/sign-out-everywhere": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["User"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/tour-seen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me": {
         parameters: {
             query?: never;
             header?: never;
@@ -158,29 +360,111 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete: operations["archive_bill"];
-        options?: never;
-        head?: never;
-        patch: operations["update_bill"];
-        trace?: never;
-    };
-    "/api/bills/{id}/months/{month}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["DeleteAccount"];
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
         };
-        get?: never;
-        put: operations["set_bill_month"];
-        post?: never;
-        delete: operations["restore_bill_month"];
         options?: never;
         head?: never;
-        patch?: never;
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdateMe"];
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["User"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
         trace?: never;
     };
-    "/api/bills/{id}/pay": {
+    "/api/me/password": {
         parameters: {
             query?: never;
             header?: never;
@@ -189,8 +473,419 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["pay_bill"];
-        delete: operations["unpay_bill"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ChangePassword"];
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/password-reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["RequestPasswordReset"];
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                202: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/password-reset/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ConfirmPasswordReset"];
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/email-verification": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                202: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/email-verification/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ConfirmEmailVerification"];
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Settings"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdateSettings"];
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Settings"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/settings/daily-estimate-suggestion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DailyEstimateSuggestion"] | null;
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -203,9 +898,116 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_categories"];
+        get: {
+            parameters: {
+                query?: {
+                    include_system?: boolean;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Category"][];
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
         put?: never;
-        post: operations["create_category"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateCategory"];
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Category"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -219,8 +1021,88 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["category_pins"];
-        put: operations["set_category_pins"];
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CategoryPins"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        category_ids: string[];
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CategoryPins"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
         post?: never;
         delete?: never;
         options?: never;
@@ -238,298 +1120,135 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete: operations["archive_category"];
-        options?: never;
-        head?: never;
-        patch: operations["update_category"];
-        trace?: never;
-    };
-    "/api/cofrinhos": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
         };
-        get: operations["list_cofrinhos"];
-        put?: never;
-        post?: never;
-        delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/cofrinhos/{category_id}/movements": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdateCategory"];
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Category"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
         };
-        get: operations["list_movements"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/cofrinhos/{category_id}/withdraw": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["withdraw"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/forecast": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["get_forecast"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/health": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["health"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/me": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete: operations["delete_me"];
-        options?: never;
-        head?: never;
-        patch: operations["update_me"];
-        trace?: never;
-    };
-    "/api/me/email-verification": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["request_email_verification"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/me/password": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["change_password"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/me/tour-seen": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["tour_seen"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/months/{month}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["get_month"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/months/{month}/faturas/{card_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["get_fatura"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/months/{month}/note": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: operations["put_month_note"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/onboarding": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["complete_onboarding"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/reports/categories": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["category_report"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/reports/savings": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["savings_year"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/reports/year": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["year_report"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/settings": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["get_settings"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch: operations["update_settings"];
-        trace?: never;
-    };
-    "/api/settings/daily-estimate-suggestion": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["get_suggestion"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
         trace?: never;
     };
     "/api/transactions": {
@@ -539,10 +1258,175 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_transactions"];
+        get: {
+            parameters: {
+                query: {
+                    month: string;
+                    category_id?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Transaction"][];
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
         put?: never;
-        post: operations["create_transaction"];
-        delete: operations["delete_transactions"];
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateTransaction"];
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Transaction"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        delete: {
+            parameters: {
+                query: {
+                    period: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DeletedTransactions"];
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
         options?: never;
         head?: never;
         patch?: never;
@@ -555,7 +1439,46 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["count_transactions"];
+        get: {
+            parameters: {
+                query: {
+                    period: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TransactionCount"];
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
         put?: never;
         post?: never;
         delete?: never;
@@ -574,904 +1497,1874 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete: operations["delete_transaction"];
+        delete: {
+            parameters: {
+                query?: {
+                    scope?: components["schemas"]["Scope"];
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
         options?: never;
         head?: never;
-        patch: operations["update_transaction"];
+        patch: {
+            parameters: {
+                query?: {
+                    scope?: components["schemas"]["Scope"];
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdateTransaction"];
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Transaction"];
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/bills": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    include_inactive?: boolean;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Bill"][];
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: {
+                    transaction_id?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateBill"];
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Bill"];
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/bills/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdateBill"];
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Bill"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/bills/{id}/pay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: {
+                    month?: string;
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["PayBill"];
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Transaction"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        delete: {
+            parameters: {
+                query: {
+                    month: string;
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/bills/{id}/months/{month}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    month: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["SetBillMonth"];
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    month: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/months/{month}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    month: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MonthView"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/months/{month}/faturas/{card_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    month: string;
+                    card_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CardFatura"];
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/forecast": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Forecast"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/months/{month}/note": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    month: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdateMonthNote"];
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cofrinhos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    month?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Cofrinhos"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cofrinhos/{category_id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    category_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["Withdraw"];
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Transaction"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cofrinhos/{category_id}/movements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    limit?: number;
+                };
+                header?: never;
+                path: {
+                    category_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Transaction"][];
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/onboarding": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["Onboarding"];
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["User"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reports/categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query: {
+                    month: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CategoryReport"];
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reports/savings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query: {
+                    year: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SavingsYear"];
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reports/year": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query: {
+                    year: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["YearReport"];
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Default Response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        /**
-         * @description A recurring bill, or with `closing_day` a credit card (D28). `due_day` 29 to 31 falls on the
-         *     last day of a shorter month.
-         */
-        Bill: {
-            /** @description False once Parar ended a bill without `installments`. */
-            active: boolean;
-            /** @description Always set on a conta fixa, never on a card. */
-            amount?: string | null;
-            /** Format: uuid */
-            category_id: string;
-            /**
-             * Format: int32
-             * @description Set only on a card: a spend dated before it (clamped) closes this month's fatura.
-             */
-            closing_day?: number | null;
-            /** Format: int32 */
-            due_day: number;
-            /** Format: uuid */
-            id: string;
-            /**
-             * Format: int32
-             * @description Set on a parcelado bill: `last_month` holds parcela `installments`.
-             */
-            installments?: number | null;
-            /**
-             * Format: date
-             * @description The last month the bill owes (its first day); null: no end.
-             */
-            last_month?: string | null;
-            name: string;
-            /**
-             * @description The amount is an estimate that changes every month (D44); never on a card. D55: a
-             *     fixed-amount conta fixa is paid on its due day with no tap; a variable one stays manual.
-             */
-            variable: boolean;
-        };
-        /**
-         * @description An active recurring bill in the month. `amount` is what was paid, or the bill's amount while
-         *     unpaid; `due_date` clamps a late due day to the month's last day; `overdue` is unpaid with
-         *     `due_date` before today in São Paulo. In the current month, a bill still unpaid in an earlier
-         *     month is listed again first, with that month's `due_date`, `overdue` and `lands_on` today (D17).
-         *     A card's row is its fatura (D28): unpaid, `amount` sums the spends due that month; a card
-         *     month without spends or payment is not listed.
-         */
-        BillOfMonth: {
-            /** @description D56: this unpaid month has its own amount; `amount` is it. */
-            adjusted: boolean;
-            amount: string;
-            /** Format: uuid */
-            bill_id: string;
-            /** @description The category's palette token. */
-            color: string;
-            /** Format: date */
-            due_date: string;
-            /** @description The category's lucide icon. */
-            icon: string;
-            /**
-             * Format: int32
-             * @description The parcela of a parcelado bill this row is, counted in the row's own month (D35).
-             */
-            installment?: number | null;
-            /**
-             * Format: int32
-             * @description The parcelado bill's number of parcelas.
-             */
-            installments?: number | null;
-            /** @description A credit card's fatura (D28). */
-            is_card: boolean;
-            /**
-             * Format: date
-             * @description The day an unpaid bill enters the projection: its due date, or today once due; null when
-             *     paid or when that day falls after the month.
-             */
-            lands_on?: string | null;
-            name: string;
-            overdue: boolean;
-            /**
-             * @description D55: a fixed-amount conta fixa is paid on its due day with no tap; a variable one stays
-             *     manual.
-             */
-            paid: boolean;
-            /** @description D56: this month is skipped: no `lands_on`, never overdue or auto-paid, counted nowhere. */
-            skipped: boolean;
-            /** Format: uuid */
-            transaction_id?: string | null;
-            /**
-             * @description The conta fixa's amount is an estimate (D44); false on a card. D55: a fixed-amount conta
-             *     fixa is paid on its due day with no tap; a variable one stays manual.
-             */
-            variable: boolean;
-        };
-        /** @description SOL-119: a card's fatura due in `month`, what fills it, and the next six months' committed totals. */
-        CardFatura: {
-            /** @description The next six months' faturas from rows already written (D16), zero included. */
-            ahead: components["schemas"]["FaturaAhead"][];
-            /** @description Left over from last month's partial payment (D30a); 0 otherwise. */
-            carried: string;
-            /** @description The fatura's spends, newest date first. */
-            entries: components["schemas"]["Transaction"][];
-            /** @description `YYYY-MM`, the fatura's due month. */
-            month: string;
-            /** @description The card's payments dated in `month`; 0 when unpaid. */
-            paid: string;
-            /** @description Spends plus the D30a carry: what Contas a pagar shows unpaid. */
-            total: string;
-        };
-        /**
-         * @description `icon` is a lucide icon name; `color` a palette token, `cat-1` to `cat-24`, unique among the
-         *     active top-level categories showing in a kind (their own or a subcategory's) and the parent's on
-         *     a subcategory; `parent_id` the
-         *     category this one is a subcategory of, null for a top-level one. `is_savings` marks the
-         *     user's `Economia` (bill) and `Resgate` (income); `target` and `deadline` belong only to
-         *     cofrinhos, the subcategories of `Economia`. `is_card_group` marks the account's card group: a
-         *     card created without `category_id` lands in it (D43).
-         */
-        Category: {
-            color: string;
-            /** Format: date */
-            deadline?: string | null;
-            icon: string;
-            /** Format: uuid */
-            id: string;
-            is_card_group: boolean;
-            is_savings: boolean;
-            kind: components["schemas"]["CategoryKind"];
-            name: string;
-            /** Format: uuid */
-            parent_id?: string | null;
-            target?: string | null;
-        };
-        /**
-         * @description A top-level category with its subcategories' amounts rolled in: `amount` and `previous_amount`
-         *     add its own entries and its subcategories'; `pct` is its share of the spending or income total.
-         *     `children` are the subcategories with entries in the month, largest first; `kind` is the
-         *     top-level category's own, whatever its subcategories' kinds.
-         */
-        CategoryGroup: {
-            amount: string;
-            /** Format: uuid */
-            category_id: string;
-            children: string[];
-            color: string;
-            /** @example 166.7 */
-            delta_pct?: string | null;
-            icon: string;
-            kind: components["schemas"]["CategoryKind"];
-            name: string;
-            /** @example 40.0 */
-            pct: string;
-            previous_amount: string;
-        };
-        /** @enum {string} */
-        CategoryKind: "income" | "bill" | "daily";
-        /**
-         * @description The caller's pinned top-level categories, in the order the chip rows show them; at most 24,
-         *     no repeat, never `Resgate`.
-         */
-        CategoryPins: {
-            category_ids: string[];
-        };
-        /**
-         * @description `spending` (Gastos do mês: Saídas and Diário from the opening date, card purchases on their
-         *     own date, without Economia deposits and fatura payments, D54) and `income` (without resgates),
-         *     each by amount, largest first; `groups` the same month by top-level category, spending groups
-         *     then income groups, each by amount, never Economia or a cofrinho. `saved` is Guardado no mês,
-         *     deposits minus resgates, negative when the resgates are larger; never part of `spent_total`.
-         */
-        CategoryReport: {
-            groups: components["schemas"]["CategoryGroup"][];
-            income: components["schemas"]["CategoryShare"][];
-            income_total: string;
-            month: string;
-            saved: string;
-            spending: components["schemas"]["CategoryShare"][];
-            spent_total: string;
-        };
-        /**
-         * @description A category's spending or income in the month. `pct` is its share of the group's total and
-         *     `delta_pct` its change against the previous month, both percentages with one decimal;
-         *     `delta_pct` is null when the previous month had nothing. `parent_id` is the parent of a subcategory.
-         */
-        CategoryShare: {
-            amount: string;
-            /** Format: uuid */
-            category_id: string;
-            color: string;
-            /** @example 18.4 */
-            delta_pct?: string | null;
-            icon: string;
-            kind: components["schemas"]["CategoryKind"];
-            name: string;
-            /** Format: uuid */
-            parent_id?: string | null;
-            /** @example 26.0 */
-            pct: string;
-            previous_amount: string;
-        };
-        ChangePassword: {
-            current_password: string;
-            /** @description 8 to 128 characters. */
-            new_password: string;
-        };
-        /**
-         * @description A subcategory of `Economia`, or `Economia` itself as `Sem objetivo` (`parent`). `balance` is
-         *     its entries minus its resgates since the opening date; `progress_pct` is `balance / target`
-         *     with one decimal, capped at 100, null without a target; `done` is a balance at or above the
-         *     target; `monthly_suggestion` is what is left over the months to the deadline, this one
-         *     included, null without a deadline or when done; `next_contribution` is the earliest member
-         *     dated after today of a repeated entry into it, null without one; `note` is its description,
-         *     null without one and on `Sem objetivo`.
-         */
-        Cofrinho: {
-            balance: string;
-            /** Format: uuid */
-            category_id: string;
-            color: string;
-            /** Format: date */
-            deadline?: string | null;
-            done: boolean;
-            icon: string;
-            monthly_suggestion?: string | null;
-            name: string;
-            next_contribution?: components["schemas"]["NextContribution"] | null;
-            note?: string | null;
-            parent: boolean;
-            /** @example 3.0 */
-            progress_pct?: string | null;
-            target?: string | null;
-        };
-        /**
-         * @description `total_saved` sums every balance; `saved_this_month` is the requested month view's `totals.saved`.
-         *     Items go done last, then by name; `Sem objetivo` only while its balance is above zero.
-         */
-        Cofrinhos: {
-            items: components["schemas"]["Cofrinho"][];
-            saved_this_month: string;
-            total_saved: string;
-        };
-        ConfirmEmailVerification: {
-            /** @description The `token` of the link in the e-mail. */
-            token: string;
-        };
-        ConfirmPasswordReset: {
-            /** @description 8 to 128 characters. */
-            new_password: string;
-            /** @description The `token` of the link in the e-mail. */
-            token: string;
-        };
-        CreateBill: {
-            /** @description A conta fixa's: greater than zero, up to two decimal places. Absent on a card. */
-            amount?: string | null;
-            /**
-             * Format: uuid
-             * @description One of the caller's active `bill` categories; required on a conta fixa. Absent on a card: the
-             *     account's card group, created as `Cartão` when none is active (D43).
-             */
-            category_id?: string | null;
-            /**
-             * Format: int32
-             * @description 1 to 31; makes the bill a card, which then has no `amount`.
-             */
-            closing_day?: number | null;
-            /**
-             * Format: int32
-             * @description 1 to 31.
-             */
-            due_day: number;
-            /**
-             * Format: int32
-             * @description 2 to 60; makes the bill parcelado. Needs `last_month`; not on a card.
-             */
-            installments?: number | null;
-            /**
-             * Format: date
-             * @description A month's first day, from this month to `installments` months ahead: the month of the
-             *     last parcela. Only with `installments`.
-             */
-            last_month?: string | null;
-            /** @description 1 to 100 characters. */
-            name: string;
-            /** @description The amount is an estimate that changes every month (D44). Not on a card. */
-            variable?: boolean;
-        };
-        /**
-         * @description `icon` defaults to `circle-dashed`; `color`, `cat-1` to `cat-24`, to the lowest token free in
-         *     the kind. `parent_id` makes it a subcategory of one of the caller's active top-level categories
-         *     on the same side: income under income, `daily` or `bill` under either outflow kind, only `bill`
-         *     under `Economia`. For a subcategory `color` is validated, then ignored: it wears its parent's
-         *     color; a parent whose color is taken in the child's kind moves to the lowest token free in every
-         *     kind it shows in, or keeps it when none is.
-         */
-        CreateCategory: {
-            color?: string | null;
-            /**
-             * Format: date
-             * @description Only for a subcategory of `Economia`.
-             */
-            deadline?: string | null;
-            icon?: string | null;
-            kind: components["schemas"]["CategoryKind"];
-            name: string;
-            /** @description Up to 140 characters, trimmed; blank means none. Only for a subcategory of `Economia`. */
-            note?: string | null;
-            /** Format: uuid */
-            parent_id?: string | null;
-            /** @description Greater than zero; only for a subcategory of `Economia`. */
-            target?: string | null;
-        };
-        CreateTransaction: {
-            /** @description Greater than zero, up to two decimal places; never rounded. */
-            amount: string;
-            /**
-             * Format: uuid
-             * @description One of the caller's unarchived cards; only on a `daily` entry.
-             */
-            card_id?: string | null;
-            /**
-             * Format: uuid
-             * @description One of the caller's active categories.
-             */
-            category_id: string;
-            /** Format: date */
-            date: string;
-            /**
-             * Format: int32
-             * @description The parcela this entry is, 1 to `installments`; earlier ones are not written. Absent: 1.
-             */
-            first_installment?: number | null;
-            /**
-             * Format: int32
-             * @description 2 to 60 monthly parcelas splitting `amount`, the total: each `amount / n` truncated to
-             *     cents, the last takes the remainder (D16); dated like `repeat_months`; not with it.
-             */
-            installments?: number | null;
-            /** @description Must equal the category's kind. */
-            kind: components["schemas"]["CategoryKind"];
-            /** @description Up to 500 characters; blank means none. */
-            note?: string | null;
-            /**
-             * @description Repeats every `repeat_every` with no end; members are written ahead as months are read
-             *     (D36). `income` or `daily` (a card spend included), not with `repeat_months` or `installments`.
-             */
-            open_ended?: boolean;
-            repeat_every?: components["schemas"]["RepeatEvery"] | null;
-            /**
-             * Format: int32
-             * @description 2 to 60 entries, this one included, one `repeat_every` apart (a month: the same day, the
-             *     month's last day when shorter); absent means just this one.
-             */
-            repeat_months?: number | null;
-        };
-        /**
-         * @description ISO 4217 code of the currency every amount is shown in.
-         * @enum {string}
-         */
-        Currency: "BRL" | "USD" | "GBP" | "EUR";
-        /**
-         * @description R-S: the cash Diário (no card) from `from` to `to` divided by its days, half-even to cents;
-         *     a pre-fill only, never stored.
-         */
-        DailyEstimateSuggestion: {
-            /** @example 36.30 */
-            amount: string;
-            /**
-             * Format: date
-             * @example 2026-08-20
-             */
-            from: string;
-            /**
-             * Format: date
-             * @example 2026-10-31
-             */
-            to: string;
-        };
-        /**
-         * @description One calendar day: what came in and went out, and the balance at its end. `income` leaves
-         *     resgates out; `withdrawn` holds them, and the balance adds both.
-         */
-        Day: {
-            balance: string;
-            bills: string;
-            daily: string;
-            /** Format: date */
-            date: string;
-            income: string;
-            is_future: boolean;
-            is_today: boolean;
-            /**
-             * @description SOL-164 R1: the Diário previsto this day adds to the projection; 0 when off, today or
-             *     earlier, before the opening date, or when the cash Diário typed reaches the estimate.
-             * @example 30.00
-             */
-            previsto: string;
-            /**
-             * @description `balance` minus the unpaid bills landed on or before this day (`BillOfMonth::lands_on`)
-             *     and the Diário previsto of every future day up to it; equal to `balance` up to today and
-             *     in a past month.
-             */
-            projected_balance: string;
-            projected_tier: components["schemas"]["Tier"];
-            tier: components["schemas"]["Tier"];
-            withdrawn: string;
-        };
-        DeleteAccount: {
-            /** @description The current password. */
-            password: string;
-        };
-        /** @description How many of the caller's entries a period deletion removed. */
-        DeletedTransactions: {
-            /** Format: int64 */
-            deleted: number;
-        };
-        FaturaAhead: {
-            /** @description `YYYY-MM`. */
-            month: string;
-            total: string;
-        };
         FieldError: {
             field: string;
             message: string;
         };
-        /**
-         * @description `days` run from today (the opening date, when later) through the last day of the 11th month
-         *     after today's, São Paulo (D13); empty when the opening date is past that.
-         */
-        Forecast: {
-            days: components["schemas"]["ForecastDay"][];
-            /** Format: date */
-            today: string;
+        Problem: {
+            type: string;
+            title: string;
+            status: number;
+            detail: string;
+            errors?: components["schemas"]["FieldError"][];
         };
-        /**
-         * @description One day ahead (D16): the balance with every unpaid bill landed and, when on, the Diário
-         *     previsto of every future day up to it (D49), and its tier.
-         */
+        SignUp: {
+            email: string;
+            name?: string | null;
+            password: string;
+        };
+        SignIn: {
+            email: string;
+            password: string;
+        };
+        UpdateMe: {
+            name: string;
+        };
+        ChangePassword: {
+            current_password: string;
+            new_password: string;
+        };
+        DeleteAccount: {
+            password: string;
+        };
+        RequestPasswordReset: {
+            email: string;
+        };
+        ConfirmPasswordReset: {
+            token: string;
+            new_password: string;
+        };
+        ConfirmEmailVerification: {
+            token: string;
+        };
+        User: {
+            /** Format: uuid */
+            id: string;
+            email: string;
+            name: string;
+            onboarded: boolean;
+            tour_seen: boolean;
+            email_verified: boolean;
+        };
+        /** @enum {string} */
+        CategoryKind: "income" | "bill" | "daily";
+        CreateCategory: {
+            name: string;
+            kind: components["schemas"]["CategoryKind"];
+            icon?: string | null;
+            color?: string | null;
+            parent_id?: string | null;
+            target?: string | null;
+            deadline?: string | null;
+            note?: string | null;
+        };
+        UpdateCategory: {
+            name?: string | null;
+            kind?: components["schemas"]["CategoryKind"] | null;
+            icon?: string | null;
+            color?: string | null;
+            parent_id?: string | null;
+            target?: string | null;
+            deadline?: string | null;
+            note?: string | null;
+        };
+        Category: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            kind: components["schemas"]["CategoryKind"];
+            icon: string;
+            color: string;
+            parent_id?: string | null;
+            is_savings: boolean;
+            is_card_group: boolean;
+            target?: string | null;
+            deadline?: string | null;
+        };
+        CategoryPins: {
+            category_ids: string[];
+        };
+        /** @enum {string} */
+        RepeatEvery: "month" | "week" | "year" | "day";
+        /** @enum {string} */
+        Scope: "this" | "following" | "all";
+        CreateTransaction: {
+            /** Format: date */
+            date: string;
+            amount: string;
+            kind: components["schemas"]["CategoryKind"];
+            /** Format: uuid */
+            category_id: string;
+            note?: string | null;
+            repeat_months?: number | null;
+            repeat_every?: components["schemas"]["RepeatEvery"] | null;
+            installments?: number | null;
+            first_installment?: number | null;
+            open_ended?: boolean;
+            card_id?: string | null;
+        };
+        UpdateTransaction: {
+            date?: string | null;
+            amount?: string | null;
+            kind?: components["schemas"]["CategoryKind"] | null;
+            category_id?: string | null;
+            note?: string | null;
+            repeat_months?: number | null;
+            repeat_every?: components["schemas"]["RepeatEvery"] | null;
+            open_ended?: boolean | null;
+            card_id?: string | null;
+        };
+        TransactionSeries: {
+            /** Format: uuid */
+            id: string;
+            position: number;
+            total: number;
+            /** Format: date */
+            last_date: string;
+            every: components["schemas"]["RepeatEvery"];
+            open_ended: boolean;
+        };
+        Transaction: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            date: string;
+            amount: string;
+            kind: components["schemas"]["CategoryKind"];
+            category: components["schemas"]["Category"];
+            note?: string | null;
+            recurring_bill_id?: string | null;
+            cofrinho_id?: string | null;
+            series?: components["schemas"]["TransactionSeries"] | null;
+            card_id?: string | null;
+        };
+        TransactionCount: {
+            count: number;
+        };
+        DeletedTransactions: {
+            deleted: number;
+        };
+        CreateBill: {
+            name: string;
+            amount?: string | null;
+            due_day: number;
+            category_id?: string | null;
+            closing_day?: number | null;
+            installments?: number | null;
+            last_month?: string | null;
+            variable?: boolean;
+        };
+        UpdateBill: {
+            name?: string | null;
+            amount?: string | null;
+            due_day?: number | null;
+            category_id?: string | null;
+            closing_day?: number | null;
+            installments?: number | null;
+            last_month?: string | null;
+            active?: boolean | null;
+            variable?: boolean | null;
+        };
+        PayBill: {
+            /** Format: date */
+            date: string;
+            amount?: string | null;
+        };
+        SetBillMonth: {
+            amount?: string | null;
+            skipped: boolean;
+        };
+        Bill: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            category_id: string;
+            name: string;
+            amount?: string | null;
+            due_day: number;
+            active: boolean;
+            closing_day?: number | null;
+            last_month?: string | null;
+            installments?: number | null;
+            variable: boolean;
+        };
+        Withdraw: {
+            /** Format: date */
+            date: string;
+            amount: string;
+            note?: string | null;
+        };
+        NextContribution: {
+            amount: string;
+            day: number;
+            every: components["schemas"]["RepeatEvery"];
+            /** Format: date */
+            date: string;
+        };
+        Cofrinho: {
+            /** Format: uuid */
+            category_id: string;
+            name: string;
+            icon: string;
+            color: string;
+            target?: string | null;
+            deadline?: string | null;
+            note?: string | null;
+            balance: string;
+            progress_pct?: string | null;
+            done: boolean;
+            monthly_suggestion?: string | null;
+            parent: boolean;
+            next_contribution?: components["schemas"]["NextContribution"] | null;
+        };
+        Cofrinhos: {
+            total_saved: string;
+            saved_this_month: string;
+            items: components["schemas"]["Cofrinho"][];
+        };
+        Health: {
+            status: string;
+            version: string;
+        };
+        /** @enum {string} */
+        Tier: "red" | "light_red" | "yellow" | "light_green" | "green";
+        UpdateMonthNote: {
+            note: string;
+        };
+        Day: {
+            /** Format: date */
+            date: string;
+            income: string;
+            withdrawn: string;
+            bills: string;
+            daily: string;
+            previsto: string;
+            balance: string;
+            tier: components["schemas"]["Tier"];
+            projected_balance: string;
+            projected_tier: components["schemas"]["Tier"];
+            is_today: boolean;
+            is_future: boolean;
+        };
+        Totals: {
+            income: string;
+            spent: string;
+            saved: string;
+            performance: string;
+        };
+        BillOfMonth: {
+            /** Format: uuid */
+            bill_id: string;
+            name: string;
+            icon: string;
+            color: string;
+            amount: string;
+            /** Format: date */
+            due_date: string;
+            paid: boolean;
+            transaction_id?: string | null;
+            overdue: boolean;
+            lands_on?: string | null;
+            is_card: boolean;
+            installment?: number | null;
+            installments?: number | null;
+            variable: boolean;
+            adjusted: boolean;
+            skipped: boolean;
+        };
+        MonthSavings: {
+            saved: string;
+            rate_pct?: string | null;
+        };
+        MonthView: {
+            month: string;
+            days: components["schemas"]["Day"][];
+            balance_today: string;
+            balance_today_tier: components["schemas"]["Tier"];
+            totals: components["schemas"]["Totals"];
+            projected_balance: string;
+            projected_tier: components["schemas"]["Tier"];
+            bills_of_month: components["schemas"]["BillOfMonth"][];
+            savings: components["schemas"]["MonthSavings"];
+        };
+        FaturaAhead: {
+            month: string;
+            total: string;
+        };
+        CardFatura: {
+            month: string;
+            total: string;
+            carried: string;
+            paid: string;
+            entries: components["schemas"]["Transaction"][];
+            ahead: components["schemas"]["FaturaAhead"][];
+        };
         ForecastDay: {
             /** Format: date */
             date: string;
             projected_balance: string;
             projected_tier: components["schemas"]["Tier"];
         };
-        Health: {
-            status: string;
-            version: string;
+        Forecast: {
+            /** Format: date */
+            today: string;
+            days: components["schemas"]["ForecastDay"][];
         };
-        /**
-         * @description The month's savings (SOL-20): `saved` is `totals.saved`; `rate_pct` is `saved / income` as a
-         *     percentage with one decimal, null when income is 0.
-         */
-        MonthSavings: {
-            /** @example 13.4 */
-            rate_pct?: string | null;
-            saved: string;
+        /** @enum {string} */
+        Currency: "BRL" | "USD" | "GBP" | "EUR";
+        UpdateSettings: {
+            opening_balance?: string | null;
+            opening_date?: string | null;
+            tier_red?: string | null;
+            tier_zero?: string | null;
+            tier_yellow?: string | null;
+            tier_green?: string | null;
+            currency?: components["schemas"]["Currency"] | null;
+            savings_target_pct?: string | null;
+            daily_estimate?: string | null;
+            daily_estimate_on?: boolean | null;
         };
-        /**
-         * @description `month` is `YYYY-MM`. `balance_today` is the balance at today, or at the month's last day
-         *     when the month is past. `projected_balance` is, for the current and a future month, the last
-         *     day's `projected_balance` (every unpaid bill landed, earlier months' included, and the Diário
-         *     previsto of every future day up to it); for a past month, the balance at its end minus its
-         *     unpaid `bills_of_month`.
-         */
-        MonthView: {
-            balance_today: string;
-            balance_today_tier: components["schemas"]["Tier"];
-            bills_of_month: components["schemas"]["BillOfMonth"][];
-            days: components["schemas"]["Day"][];
-            month: string;
-            projected_balance: string;
-            projected_tier: components["schemas"]["Tier"];
-            savings: components["schemas"]["MonthSavings"];
-            totals: components["schemas"]["Totals"];
+        Settings: {
+            opening_balance: string;
+            /** Format: date */
+            opening_date: string;
+            tier_red: string;
+            tier_zero: string;
+            tier_yellow: string;
+            tier_green: string;
+            currency: components["schemas"]["Currency"];
+            savings_target_pct: string | null;
+            daily_estimate: string | null;
+            daily_estimate_on: boolean;
         };
-        /**
-         * @description A repeated entry's next deposit: its amount, the day of the month it falls on and its series'
-         *     step (D32).
-         */
-        NextContribution: {
+        DailyEstimateSuggestion: {
             amount: string;
-            /**
-             * Format: date
-             * @description The next member's date; names the weekday or the day and month the chip shows.
-             */
-            date: string;
-            /** Format: int32 */
-            day: number;
-            every: components["schemas"]["RepeatEvery"];
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
         };
         Onboarding: {
-            /** @description Up to 50 recurring bills. */
-            bills?: components["schemas"]["CreateBill"][];
+            opening_balance: string;
+            /** Format: date */
+            opening_date: string;
             currency?: components["schemas"]["Currency"] | null;
-            /** @description What the user has today; may be negative. */
-            opening_balance: string;
-            /** Format: date */
-            opening_date: string;
+            bills?: components["schemas"]["CreateBill"][];
         };
-        /**
-         * @description `amount` defaults to the month's own amount (D56), then the bill's, and is required for a
-         *     card; the bill never changes.
-         */
-        PayBill: {
-            amount?: string | null;
-            /** Format: date */
-            date: string;
-        };
-        /** @description RFC 9457 problem details, the body of every error response. */
-        Problem: {
-            detail: string;
-            errors?: components["schemas"]["FieldError"][];
-            /** Format: int32 */
-            status: number;
-            title: string;
-            type: string;
-        };
-        /**
-         * @description The step between a series' entries (D32); a running series never changes it.
-         * @enum {string}
-         */
-        RepeatEvery: "month" | "week" | "year" | "day";
-        RequestPasswordReset: {
-            email: string;
-        };
-        /**
-         * @description A month of the savings year: `income` without resgates, `deposited` (bills under Economia and
-         *     its cofrinhos), `withdrawn` (resgates) and `saved`, `deposited` minus `withdrawn`, as the month
-         *     view's `totals.income` and `savings.saved`.
-         *     `rate_pct` is `saved` over `income` with one decimal, null when `income` is 0. `forecast`
-         *     marks a month after today's: only the entries already dated there, out of the year's totals.
-         *     `note` is the month's note (`PUT /api/months/{month}/note`), null without one.
-         */
-        SavingsMonth: {
-            deposited: string;
-            /** @example false */
-            forecast: boolean;
-            income: string;
-            /** @example 2026-11 */
+        YearMonth: {
             month: string;
-            note?: string | null;
-            /** @example 11.9 */
-            rate_pct?: string | null;
-            saved: string;
-            withdrawn: string;
-        };
-        /**
-         * @description The yearly savings target over the year's totals so far: `amount` is `pct` of `income_total`,
-         *     `remaining` what `saved_total` still lacks (never below 0) and `progress_pct` how far it got
-         *     with one decimal, floored at 0, never capped, null when `amount` is 0; `done` is an `amount`
-         *     above 0 reached.
-         */
-        SavingsTarget: {
-            amount: string;
-            done: boolean;
-            /** @example 20.00 */
-            pct: string;
-            /** @example 42.5 */
-            progress_pct?: string | null;
-            remaining: string;
-        };
-        /**
-         * @description A year's savings month by month, newest first, from the opening month (or January) to
-         *     December; totals and `rate_pct` are over the months up to today's, not the forecast ones.
-         */
-        SavingsYear: {
-            deposited_total: string;
-            income_total: string;
-            months: components["schemas"]["SavingsMonth"][];
-            /** @example 8.4 */
-            rate_pct?: string | null;
-            saved_total: string;
-            target?: components["schemas"]["SavingsTarget"] | null;
-            withdrawn_total: string;
-            /**
-             * Format: int32
-             * @example 2026
-             */
-            year: number;
-        };
-        /**
-         * @description Which entries of a series a change or a deletion reaches; `this` when absent.
-         * @enum {string}
-         */
-        Scope: "this" | "following" | "all";
-        /** @description D56: one month's own amount, or a skip; `amount` null needs `skipped`. */
-        SetBillMonth: {
-            /** @description Greater than zero, up to two decimal places; kept under a skip. */
-            amount?: string | null;
-            skipped: boolean;
-        };
-        /**
-         * @description Money is a decimal string with up to two places (`"-500.00"`). The tiers are the lower
-         *     bounds of the thermometer colors and are strictly increasing:
-         *     `tier_red < tier_zero < tier_yellow < tier_green`. `savings_target_pct` is the yearly savings
-         *     target as a percent of the year's income, above 0 and at most 100; null when unset.
-         */
-        Settings: {
-            currency: components["schemas"]["Currency"];
-            /**
-             * @description SOL-164: the Diário previsto per day the person declared, 0.01 to 10000.00; null when never set.
-             * @example 50.00
-             */
-            daily_estimate: string | null;
-            /**
-             * @description When true (and only with a value), every future day on or after the opening date takes
-             *     `max(daily_estimate − that day's cash Diário, 0)` in the projected balances (D49).
-             * @example true
-             */
-            daily_estimate_on: boolean;
-            opening_balance: string;
-            /** Format: date */
-            opening_date: string;
-            /** @example 20.00 */
-            savings_target_pct: string | null;
-            tier_green: string;
-            tier_red: string;
-            tier_yellow: string;
-            tier_zero: string;
-        };
-        SignIn: {
-            email: string;
-            password: string;
-        };
-        SignUp: {
-            email: string;
-            /** @description Defaults to the part of the e-mail before `@`. */
-            name?: string | null;
-            /** @description 8 to 128 characters. */
-            password: string;
-        };
-        /**
-         * @description The thermometer color of a balance; each lower bound is inclusive.
-         * @enum {string}
-         */
-        Tier: "red" | "light_red" | "yellow" | "light_green" | "green";
-        /**
-         * @description Entradas, Gastos and Guardado (D54). `income` leaves resgates out; `spent` (Gastos) is the
-         *     Saídas and Diários from the opening date, card purchases on their own date, without Economia
-         *     deposits and fatura payments; `saved` (Guardado) is the deposits minus the resgates and may be
-         *     negative; `performance` (Resultado) is `income - spent - saved`.
-         */
-        Totals: {
-            income: string;
-            performance: string;
-            saved: string;
             spent: string;
         };
-        /** @description `category` is the entry's category as it is now, archived or not. */
-        Transaction: {
-            amount: string;
-            /**
-             * Format: uuid
-             * @description The card a Diário spend went on; it weighs on the balance with the card's fatura (D28).
-             */
-            card_id?: string | null;
-            category: components["schemas"]["Category"];
-            /**
-             * Format: uuid
-             * @description The cofrinho a resgate took money from.
-             */
-            cofrinho_id?: string | null;
-            /** Format: date */
-            date: string;
+        YearGroup: {
             /** Format: uuid */
-            id: string;
-            kind: components["schemas"]["CategoryKind"];
-            note?: string | null;
-            /**
-             * Format: uuid
-             * @description The recurring bill this entry pays, if any.
-             */
-            recurring_bill_id?: string | null;
-            series?: components["schemas"]["TransactionSeries"] | null;
-        };
-        /** @description How many of the caller's entries a period holds. */
-        TransactionCount: {
-            /** Format: int64 */
-            count: number;
-        };
-        /** @description Entries sharing `id` were launched together by `repeat_months`; counted at read time. */
-        TransactionSeries: {
-            every: components["schemas"]["RepeatEvery"];
-            /** Format: uuid */
-            id: string;
-            /**
-             * Format: date
-             * @description The date of the series' last member; growth continues after it, by `every`.
-             */
-            last_date: string;
-            /** @description Grows with no end: members are written ahead as months are read (D36). */
-            open_ended: boolean;
-            /**
-             * Format: int64
-             * @description 1-based, by date; counts the parcelas paid before the first written one.
-             */
-            position: number;
-            /**
-             * Format: int64
-             * @description The members, the parcelas paid before the first written one included; on an open series,
-             *     the members written so far.
-             */
-            total: number;
-        };
-        /**
-         * @description Absent fields stay as they are. `active: false` is Parar: the bill owes up to this month or its
-         *     latest paid month; `true` is Retomar. Refused on a card and on a parcelado bill. `closing_day`
-         *     changes only on a card.
-         */
-        UpdateBill: {
-            active?: boolean | null;
-            amount?: string | null;
-            /** Format: uuid */
-            category_id?: string | null;
-            /** Format: int32 */
-            closing_day?: number | null;
-            /** Format: int32 */
-            due_day?: number | null;
-            /**
-             * Format: int32
-             * @description Sent with `last_month`; turns a conta fixa parcelado or edits its parcelas. Not on a card.
-             *     `null` with `"last_month": null` turns a parcelado bill into a conta fixa with no end (D46).
-             */
-            installments?: number | null;
-            /**
-             * Format: date
-             * @description Sent with `installments`; not before the latest paid month. `null` only with
-             *     `"installments": null`.
-             */
-            last_month?: string | null;
-            name?: string | null;
-            /** @description Marks the amount as an estimate (D44). Not on a card. */
-            variable?: boolean | null;
-        };
-        /**
-         * @description Absent fields stay as they are; `kind`, `daily` or `bill`, moves this category alone, top-level
-         *     or subcategory, with all its entries to that kind; its subcategories keep theirs (D27). A
-         *     top-level keeps its color when free in every kind it then shows in, else takes the lowest free
-         *     one; a subcategory's group may recolor the same way. The savings categories, cofrinhos and
-         *     income ones never change kind. `"parent_id": null` makes it top-level, with `color` or the
-         *     lowest token free in the kind. For a subcategory `color` is validated, then ignored: it wears
-         *     its parent's; a parent's new color reaches its subcategories. A move under a group can recolor
-         *     that group and its subcategories to a color free in every kind it shows in. `null` clears
-         *     `target`, `deadline` or `note`, which only a subcategory of `Economia` may set; a blank `note`
-         *     clears it too. Leaving `Economia` clears all three.
-         */
-        UpdateCategory: {
-            color?: string | null;
-            /** Format: date */
-            deadline?: string | null;
-            icon?: string | null;
-            kind?: components["schemas"]["CategoryKind"] | null;
-            name?: string | null;
-            note?: string | null;
-            /** Format: uuid */
-            parent_id?: string | null;
-            target?: string | null;
-        };
-        UpdateMe: {
-            /** @description Trimmed; 1 to 60 characters. */
+            category_id: string;
             name: string;
-        };
-        /** @description A month's free note (P6): up to 140 characters, trimmed; blank deletes it. */
-        UpdateMonthNote: {
-            /** @example 1ª parcela do 13º salário */
-            note: string;
-        };
-        /** @description Absent fields stay as they are; `"savings_target_pct": null` clears the target. */
-        UpdateSettings: {
-            currency?: components["schemas"]["Currency"] | null;
-            /**
-             * @description 0.01 to 10000.00, two places at most; null clears it and turns it off.
-             * @example 50.00
-             */
-            daily_estimate?: string | null;
-            /**
-             * @description true needs a value saved or sent in the same patch.
-             * @example true
-             */
-            daily_estimate_on?: boolean | null;
-            opening_balance?: string | null;
-            /** Format: date */
-            opening_date?: string | null;
-            /**
-             * @description Above 0 and at most 100, up to two decimal places.
-             * @example 20
-             */
-            savings_target_pct?: string | null;
-            tier_green?: string | null;
-            tier_red?: string | null;
-            tier_yellow?: string | null;
-            tier_zero?: string | null;
-        };
-        /** @description Absent fields stay as they are; `"note": null` clears the note, `"card_id": null` the card. */
-        UpdateTransaction: {
-            amount?: string | null;
-            /**
-             * Format: uuid
-             * @description A new card must be one of the caller's unarchived cards; keeping an archived one is fine.
-             */
-            card_id?: string | null;
-            /** Format: uuid */
-            category_id?: string | null;
-            /** Format: date */
-            date?: string | null;
-            kind?: components["schemas"]["CategoryKind"] | null;
-            note?: string | null;
-            /**
-             * @description D36: `true` makes the entry's series, or the entry itself, Fixo with no end (Tornar fixo);
-             *     `false` on an open member deletes the later members and closes the series (Parar série).
-             */
-            open_ended?: boolean | null;
-            repeat_every?: components["schemas"]["RepeatEvery"] | null;
-            /**
-             * Format: int32
-             * @description How many entries the series counts, 2 to 60: starts a series from an entry outside one,
-             *     or adds or removes members at the end of this entry's series (never one dated before it).
-             */
-            repeat_months?: number | null;
-        };
-        User: {
-            email: string;
-            /** @description False until a link from `POST /api/me/email-verification` or a password reset is confirmed. */
-            email_verified: boolean;
-            /** Format: uuid */
-            id: string;
-            name: string;
-            /** @description False until `POST /api/onboarding` runs; the web shows onboarding while it is false. */
-            onboarded: boolean;
-            /** @description False until `POST /api/me/tour-seen` runs; the web shows the welcome tour after onboarding while it is false. */
-            tour_seen: boolean;
-        };
-        /** @description Takes money out of a cofrinho as an income entry in `Resgate`. */
-        Withdraw: {
-            /** @description Greater than zero, up to two decimal places, at most the balance. */
+            icon: string;
+            color: string;
             amount: string;
-            /** Format: date */
-            date: string;
-            /** @description Up to 500 characters; blank means none. */
-            note?: string | null;
+            pct: string;
         };
-        /** @description A credit card's spends in the year by purchase date (D28, D31). */
         YearCard: {
-            amount: string;
             /** Format: uuid */
             card_id: string;
             name: string;
-        };
-        /**
-         * @description A top-level category's total in the year, its subcategories rolled in; `pct` is its share of
-         *     `totals.spent` (outflow) or `totals.income` (income) with one decimal.
-         */
-        YearGroup: {
             amount: string;
+        };
+        CategoryShare: {
             /** Format: uuid */
             category_id: string;
-            color: string;
-            icon: string;
             name: string;
-            /** @example 26.0 */
+            icon: string;
+            color: string;
+            kind: components["schemas"]["CategoryKind"];
+            parent_id?: string | null;
+            amount: string;
             pct: string;
+            previous_amount: string;
+            delta_pct?: string | null;
         };
-        /** @description A month of the year and its `Gastos` (D31). */
-        YearMonth: {
-            /** @example 2026-03 */
+        CategoryGroup: {
+            /** Format: uuid */
+            category_id: string;
+            name: string;
+            icon: string;
+            color: string;
+            kind: components["schemas"]["CategoryKind"];
+            amount: string;
+            pct: string;
+            previous_amount: string;
+            delta_pct?: string | null;
+            children: string[];
+        };
+        CategoryReport: {
             month: string;
-            spent: string;
+            spent_total: string;
+            income_total: string;
+            saved: string;
+            spending: components["schemas"]["CategoryShare"][];
+            income: components["schemas"]["CategoryShare"][];
+            groups: components["schemas"]["CategoryGroup"][];
         };
-        /**
-         * @description The year's Entradas, Gastos and Guardado by purchase date (D31, D54), over whole months from the
-         *     opening month or January to today's month or December; `totals` is the sum of the month views'.
-         *     `first_month` and `last_month` are null when nothing is counted.
-         */
-        YearReport: {
-            /** @example 15.0 */
-            card_pct?: string | null;
-            card_spent: string;
-            cards: components["schemas"]["YearCard"][];
-            /** @example 2026-01 */
-            first_month?: string | null;
-            income: components["schemas"]["YearGroup"][];
-            /** @example 2026-11 */
-            last_month?: string | null;
-            spending: components["schemas"]["YearGroup"][];
-            top_months: components["schemas"]["YearMonth"][];
-            totals: components["schemas"]["Totals"];
-            /**
-             * Format: int32
-             * @example 2026
-             */
+        SavingsTarget: {
+            pct: string;
+            amount: string;
+            remaining: string;
+            progress_pct?: string | null;
+            done: boolean;
+        };
+        SavingsMonth: {
+            month: string;
+            income: string;
+            deposited: string;
+            withdrawn: string;
+            saved: string;
+            rate_pct?: string | null;
+            forecast: boolean;
+            note?: string | null;
+        };
+        SavingsYear: {
             year: number;
+            income_total: string;
+            deposited_total: string;
+            withdrawn_total: string;
+            saved_total: string;
+            rate_pct?: string | null;
+            target?: components["schemas"]["SavingsTarget"] | null;
+            months: components["schemas"]["SavingsMonth"][];
+        };
+        YearReport: {
+            year: number;
+            first_month?: string | null;
+            last_month?: string | null;
+            totals: components["schemas"]["Totals"];
+            top_months: components["schemas"]["YearMonth"][];
+            spending: components["schemas"]["YearGroup"][];
+            income: components["schemas"]["YearGroup"][];
+            card_spent: string;
+            card_pct?: string | null;
+            cards: components["schemas"]["YearCard"][];
         };
     };
     responses: never;
@@ -1481,2413 +3374,4 @@ export interface components {
     pathItems: never;
 }
 export type $defs = Record<string, never>;
-export interface operations {
-    confirm_email_verification: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ConfirmEmailVerification"];
-            };
-        };
-        responses: {
-            /** @description E-mail verified; every pending verification link of the user ends. Signs nobody in */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description `invalid-verification-link` for an unknown, expired or used token */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description Rate limited; wait `Retry-After` seconds */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-        };
-    };
-    me: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["User"];
-                };
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-        };
-    };
-    request_password_reset: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RequestPasswordReset"];
-            };
-        };
-        responses: {
-            /** @description Accepted whether or not an account has this e-mail; when one has, a reset link valid for 1 hour is e-mailed to it and older links stop working, unless a link went out in the last 15 minutes: then nothing is sent and that link stays valid */
-            202: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Field `email` over 254 bytes */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description Rate limited; wait `Retry-After` seconds */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-        };
-    };
-    confirm_password_reset: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ConfirmPasswordReset"];
-            };
-        };
-        responses: {
-            /** @description Password set; every session and every pending reset link of the user end */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description `invalid-reset-link` for an unknown, expired or used token; field `password` when the new one has not 8 to 128 characters */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description Rate limited; wait `Retry-After` seconds */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-        };
-    };
-    sign_in: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SignIn"];
-            };
-        };
-        responses: {
-            /** @description Signed in; sets the session cookie and, unless the request carried one of this account, a trusted-device cookie that later skips the per-e-mail attempt ceiling */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["User"];
-                };
-            };
-            /** @description `invalid-credentials`, the same for an unknown email and a wrong password */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description Rate limited; wait `Retry-After` seconds */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-        };
-    };
-    sign_out: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Session revoked; cookie cleared */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-        };
-    };
-    sign_out_everywhere: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Every session and trusted device of the caller revoked, this one included; cookie cleared */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-        };
-    };
-    sign_up: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SignUp"];
-            };
-        };
-        responses: {
-            /** @description Signed up and signed in; sets the session cookie. Settings and default categories are created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["User"];
-                };
-            };
-            /** @description `email-taken` */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description Rate limited; wait `Retry-After` seconds */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-        };
-    };
-    list_bills: {
-        parameters: {
-            query?: {
-                /** @description Also list bills with `active: false` */
-                include_inactive?: boolean;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Unarchived recurring bills by due day, then name */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Bill"][];
-                };
-            };
-            /** @description `include_inactive` is not a boolean */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-        };
-    };
-    create_bill: {
-        parameters: {
-            query?: {
-                /** @description A `bill` entry that becomes this bill's payment. A standalone one moves to the bill's category; a member of a monthly series brings the series: members dated through the end of this month (São Paulo) become payments, keeping their categories, and later ones are deleted */
-                transaction_id?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateBill"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Bill"];
-                };
-            };
-            /** @description `transaction_id` is not a UUID */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description The `transaction_id` entry is missing or another user's */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description Name not 1 to 100 characters, amount not above zero or with more than two places, missing on a conta fixa or present on a card (`amount`), `closing_day` not 1 to 31, due day not 1 to 31, `category_id` missing on a conta fixa, not one of the caller's active bill categories or, on a card, `Economia` or a cofrinho, `installments` not 2 to 60, missing with `last_month` or on a card, `last_month` missing with `installments`, not a month's first day or not from this month to `installments` months ahead, `variable` on a card, `series-shared-month` when two members through this month share a month, or `cannot-become-bill` when the entry is not a `bill` entry, already a bill's payment, a resgate, or a member of a weekly or yearly series or of one holding a non-`bill` entry, or a member of a series a concurrent conversion already took; `category_id` when a card has none and a subcategory or cofrinho holds the name `Cartão`, or the card group sits under `Economia`; `palette-full` when a card needs a new card group and all 24 bill colors are taken; `insufficient-cofrinho` when the standalone entry was a deposit a later resgate spent (D58), nothing changes */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description Rate limited with the account's write budget; wait `Retry-After` seconds */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-        };
-    };
-    archive_bill: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Bill id */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Archived: out of every list and month; its payments stay */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description Missing, already archived or another user's */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description Rate limited with the account's write budget; wait `Retry-After` seconds */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-        };
-    };
-    update_bill: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Bill id */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateBill"];
-            };
-        };
-        responses: {
-            /** @description The bill after the change; absent fields stay as they are */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Bill"];
-                };
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description Missing, archived or another user's */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description Same rules as create, on the bill after the change; `closing_day` on a conta fixa, `active: false` on a card, `active` on a parcelado bill or with `installments`/`last_month`; `installments` or `last_month` on a card, sent apart or as a value with a `null`, or `last_month` before the latest paid month; both `null` on a bill without parcelas (`installments`); `variable` on a card; `fatura-paid` when a card's `closing_day` changes while a fatura from this month on is paid (D30b) */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description Rate limited with the account's write budget; wait `Retry-After` seconds */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-        };
-    };
-    set_bill_month: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Bill id */
-                id: string;
-                /**
-                 * @description The month, `YYYY-MM`
-                 * @example 2026-12
-                 */
-                month: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SetBillMonth"];
-            };
-        };
-        responses: {
-            /** @description The month's own amount or skip is stored (D56); every other month keeps the bill's */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description `id` is not a UUID */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description Missing, archived or another user's */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description The month is already paid (`bill-already-paid`): edit its payment */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description `month` not `YYYY-MM` from 2000 to 2100, `amount` missing while `skipped` is false, not above zero or with more than two places (`validation`); `card-month` on a card; `month-outside-bill` before `active_since`'s month or outside the bill's run (D35) */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description Rate limited with the account's write budget; wait `Retry-After` seconds */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-        };
-    };
-    restore_bill_month: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Bill id */
-                id: string;
-                /**
-                 * @description The month, `YYYY-MM`
-                 * @example 2026-12
-                 */
-                month: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description The month follows the bill again, also when it had nothing of its own */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description `id` is not a UUID */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description Missing, archived or another user's */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description `month` is not `YYYY-MM` */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description Rate limited with the account's write budget; wait `Retry-After` seconds */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-        };
-    };
-    pay_bill: {
-        parameters: {
-            query?: {
-                /**
-                 * @description The month being paid, `YYYY-MM`; `date` must fall in it
-                 * @example 2026-11
-                 */
-                month?: string;
-            };
-            header?: never;
-            path: {
-                /** @description Bill id */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PayBill"];
-            };
-        };
-        responses: {
-            /** @description The `bill` entry, linked by `recurring_bill_id` */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Transaction"];
-                };
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description Missing, archived (a card stays payable) or another user's */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description Already paid in the date's month (`bill-already-paid`) */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description `date` outside `month`, `month` not `YYYY-MM`, `amount` missing on a card, amount not above zero or with more than two places, or a date before the opening date (`before-opening-date`); `bill-ended` for a month after the bill's `last_month`; `quota` past the account's 50,000 entries (SOL-137) */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description Rate limited with the account's write budget; wait `Retry-After` seconds */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-        };
-    };
-    unpay_bill: {
-        parameters: {
-            query: {
-                /**
-                 * @description The month, `YYYY-MM`
-                 * @example 2026-11
-                 */
-                month: string;
-            };
-            header?: never;
-            path: {
-                /** @description Bill id */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description The month's payment entry is deleted */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description No `month` */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description Not paid that month, or another user's bill */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description `month` is not `YYYY-MM`; `insufficient-cofrinho` when the payment filled a cofrinho a later resgate spent (D58), nothing is deleted */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description Rate limited with the account's write budget; wait `Retry-After` seconds */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-        };
-    };
-    list_categories: {
-        parameters: {
-            query?: {
-                /** @description Also list `Resgate`, the income category of withdrawals from a cofrinho */
-                include_system?: boolean;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Active categories, flat: income, bills, then daily; within a kind by parent name, each parent followed by its subcategories by name; a subcategory of another kind than its parent sits in its own kind's section */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Category"][];
-                };
-            };
-            /** @description `include_system` is not a boolean */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-        };
-    };
-    create_category: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateCategory"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Category"];
-                };
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description `parent_id` is missing, archived or another user's */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description An active category of the same kind has this name */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description A bad field, a parent on the other side (income vs outflow) or a non-bill under `Economia`, `nested-subcategory` when the parent is a subcategory, `savings-category` under `Resgate`, `not-a-cofrinho` for a target or deadline outside `Economia`, `color-taken` when the color is taken in any kind the group shows in, or `palette-full` when no color is given and all 24 are taken in the kind */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description Rate limited with the account's write budget; wait `Retry-After` seconds */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-        };
-    };
-    category_pins: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description The caller's active top-level categories with a pin, in pinned order; an archived or re-parented one leaves the list */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CategoryPins"];
-                };
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-        };
-    };
-    set_category_pins: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CategoryPins"];
-            };
-        };
-        responses: {
-            /** @description The new pinned order, replacing the whole previous one; `[]` clears it */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CategoryPins"];
-                };
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description `category_ids` has more than 24 ids, repeats one, or lists one that is not the caller's active top-level category or is `Resgate`; nothing changes */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description Rate limited with the account's write budget; wait `Retry-After` seconds */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-        };
-    };
-    archive_category: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Category id */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Archived with its subcategories: they leave the list, their entries keep them; a cofrinho's deposits and resgates are erased (D57) */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description Missing, archived or another user's */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description `savings-category` for `Economia` or `Resgate`, `cofrinho-not-empty` for a cofrinho holding money, `cofrinho-has-bill` for a cofrinho an active conta fixa saves into */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description Rate limited with the account's write budget; wait `Retry-After` seconds */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-        };
-    };
-    update_category: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Category id */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateCategory"];
-            };
-        };
-        responses: {
-            /** @description The category after the change; absent fields stay as they are; a new `kind` moves this category and its own entries; its subcategories keep theirs */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Category"];
-                };
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description The category or `parent_id` is missing, archived or another user's */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description An active category of the same kind has this name; `duplicate-name` when the new `kind` already holds this category's name */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description A bad field, `kind-locked` for a `kind` on `Economia`, a cofrinho, `Resgate` or an income category or a `kind` of `income`, `category-has-bills` when moving to `daily` a category an unarchived conta fixa (active or paused) uses, `category-has-card-entries` when moving to `bill` a category with entries on a card, a parent on the other side (income vs outflow), a non-bill under `Economia`, itself or any parent for the card group, `nested-subcategory` when the parent is a subcategory or this category has subcategories, `savings-category` when moving `Economia` or `Resgate` or under `Resgate`, `cofrinho-stays` when moving a cofrinho out of `Economia`, `category-has-entries` when moving a category with entries under `Economia`, `not-a-cofrinho` for a target or deadline outside `Economia`, `color-taken` when the color is taken in any kind the group shows in, or `palette-full` when moving to top-level without a color, or changing a top-level's `kind`, and all 24 are taken in the kind */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description Rate limited with the account's write budget; wait `Retry-After` seconds */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-        };
-    };
-    list_cofrinhos: {
-        parameters: {
-            query?: {
-                /**
-                 * @description The month of `saved_this_month`, `YYYY-MM`; this month in São Paulo when absent
-                 * @example 2026-11
-                 */
-                month?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Every cofrinho with its balance, goal and next repeated deposit */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Cofrinhos"];
-                };
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description `month` is not `YYYY-MM` */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-        };
-    };
-    list_movements: {
-        parameters: {
-            query?: {
-                /** @description 1 to 200; 50 when absent */
-                limit?: number;
-            };
-            header?: never;
-            path: {
-                /** @description `Economia` or one of its subcategories */
-                category_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Its entries and resgates, `Economia`'s with its subcategories', newest date first, then newest entry first */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Transaction"][];
-                };
-            };
-            /** @description `limit` is not a number */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description Missing, archived or another user's */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description `limit` out of range, or `not-a-cofrinho` */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-        };
-    };
-    withdraw: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description `Economia` or one of its subcategories */
-                category_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["Withdraw"];
-            };
-        };
-        responses: {
-            /** @description The resgate: an income entry in `Resgate` with `cofrinho_id` */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Transaction"];
-                };
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description Missing, archived or another user's */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description A bad field, `insufficient-cofrinho` when the cofrinho would fall below zero on the resgate's day or any day up to today (D58), `future-resgate` for a date after today, `before-opening-date`, `not-a-cofrinho`, or `quota` past the account's 50,000 entries (SOL-137) */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description Rate limited with the account's write budget; wait `Retry-After` seconds */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-        };
-    };
-    get_forecast: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Every day from today (the opening date, when later) to the end of the 11th month after today's, with every unpaid bill landed (D16, D17) */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Forecast"];
-                };
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-        };
-    };
-    health: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Health"];
-                };
-            };
-        };
-    };
-    delete_me: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["DeleteAccount"];
-            };
-        };
-        responses: {
-            /** @description Account and every row of it deleted; cookie cleared. The e-mail can sign up again */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description `wrong-password`; nothing deleted */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description Rate limited with the password-change budget; wait `Retry-After` seconds */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-        };
-    };
-    update_me: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateMe"];
-            };
-        };
-        responses: {
-            /** @description Renamed */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["User"];
-                };
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description `name` blank, over 60 characters or with NUL */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description Rate limited with the account's write budget; wait `Retry-After` seconds */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-        };
-    };
-    request_email_verification: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description A verification link valid for 24 hours is e-mailed to the caller; older links stop working */
-            202: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description `email-already-verified`; nothing is sent */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description Rate limited; wait `Retry-After` seconds */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-        };
-    };
-    change_password: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ChangePassword"];
-            };
-        };
-        responses: {
-            /** @description Password changed; every other session of the caller is revoked, this one stays */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description `wrong-password` for a wrong current password; field `password` when the new one has not 8 to 128 characters */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description Rate limited with the password-change budget; wait `Retry-After` seconds */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-        };
-    };
-    tour_seen: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description `tour_seen` is true from now on; calling again changes nothing */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description Rate limited with the account's write budget; wait `Retry-After` seconds */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-        };
-    };
-    get_month: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /**
-                 * @description The month, `YYYY-MM`
-                 * @example 2026-11
-                 */
-                month: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Every calendar day with its balance and tier, carried from the opening balance */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MonthView"];
-                };
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description `month` is not `YYYY-MM` from 2000 to 2100 (`validation`), or is before the opening date's month (`month-before-opening`) */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-        };
-    };
-    get_fatura: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /**
-                 * @description The fatura's due month, `YYYY-MM`
-                 * @example 2026-11
-                 */
-                month: string;
-                /** @description One of the caller's cards (archived included) */
-                card_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description The card's fatura due that month: its spends, the D30a carry, its payments, and the next six months' committed totals */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CardFatura"];
-                };
-            };
-            /** @description `card_id` is not a UUID */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description No card of the caller with that id */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description `month` is not `YYYY-MM` from 2000 to 2100 (`validation`), or is before the opening date's month (`month-before-opening`) */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-        };
-    };
-    put_month_note: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /**
-                 * @description The month, `YYYY-MM`
-                 * @example 2026-06
-                 */
-                month: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateMonthNote"];
-            };
-        };
-        responses: {
-            /** @description The month's note is stored or replaced; a blank note deletes it */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description `month` is not `YYYY-MM` from 2000 to 2100, or `note` has more than 140 characters (`validation`) */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description Rate limited with the account's write budget; wait `Retry-After` seconds */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-        };
-    };
-    complete_onboarding: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["Onboarding"];
-            };
-        };
-        responses: {
-            /** @description Opening balance saved, bills created, `onboarded` is true */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["User"];
-                };
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description `already-onboarded`; nothing changes */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description Fields named like `bills[0].amount`; nothing is saved */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description Rate limited with the account's write budget; wait `Retry-After` seconds */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-        };
-    };
-    category_report: {
-        parameters: {
-            query: {
-                /**
-                 * @description The month, `YYYY-MM`
-                 * @example 2026-11
-                 */
-                month: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description The month's Gastos and income by category from the opening date, each against the previous month, and its Guardado apart; resgates are not income, deposits and fatura payments are not Gastos (D54) */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CategoryReport"];
-                };
-            };
-            /** @description No `month` */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description `month` is not `YYYY-MM` */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-        };
-    };
-    savings_year: {
-        parameters: {
-            query: {
-                /**
-                 * @description The year, `YYYY` from 2000 to 2100
-                 * @example 2026
-                 */
-                year: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Each month's income and savings, as the month view, from the opening month to December, newest first; months after today's are a `forecast` of their entries, out of the totals; empty before the opening or after today's year */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SavingsYear"];
-                };
-            };
-            /** @description No `year` */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description `year` is not a year from 2000 to 2100 */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-        };
-    };
-    year_report: {
-        parameters: {
-            query: {
-                /**
-                 * @description The year, `YYYY` from 2000 to 2100
-                 * @example 2026
-                 */
-                year: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description The year's Entradas and Gastos by purchase date (D31), from the opening month or January to today's month or December; empty before the opening or after today's year */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["YearReport"];
-                };
-            };
-            /** @description No `year` */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description `year` is not a year from 2000 to 2100 */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-        };
-    };
-    get_settings: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Settings"];
-                };
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-        };
-    };
-    update_settings: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateSettings"];
-            };
-        };
-        responses: {
-            /** @description The settings after the change; absent fields stay as they are */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Settings"];
-                };
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description Money with more than two places, tiers out of order (names the upper tier of the first pair), a daily_estimate outside 0.01..10000.00, daily_estimate_on true without a value, an unknown field; `insufficient-cofrinho` when a later `opening_date` leaves a cofrinho below zero on a day (D58), nothing changes */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description Rate limited with the account's write budget; wait `Retry-After` seconds */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-        };
-    };
-    get_suggestion: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description The last 3 complete months' cash Diário per day, from the opening date; null under 28 days of history, no cash Diário, or an amount that could not be saved */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DailyEstimateSuggestion"] | null;
-                };
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-        };
-    };
-    list_transactions: {
-        parameters: {
-            query: {
-                /**
-                 * @description The month, `YYYY-MM`
-                 * @example 2026-11
-                 */
-                month: string;
-                /** @description Only this category's entries; another user's category lists nothing */
-                category_id?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description The month's entries: newest date first, then newest entry first */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Transaction"][];
-                };
-            };
-            /** @description No `month`, or `category_id` is not a UUID */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description `month` is not `YYYY-MM` */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-        };
-    };
-    create_transaction: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateTransaction"];
-            };
-        };
-        responses: {
-            /** @description The entry; with `repeat_months` or `installments`, the first of its series (parcela `first_installment`, 1 when absent), the rest written in the same database transaction; with `open_ended`, the members through the forecast horizon (or the entry's month, when later), more as months are read (D36) */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Transaction"];
-                };
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description The category is missing, archived or another user's */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description Amount not above zero or with more than two places, note over 500 characters, `card_id` on a non-`daily` entry or not one of the caller's unarchived cards, a kind other than the category's (`category_id`), `repeat_months` not 2 to 60, `installments` not 2 to 60, with `repeat_months`, or leaving a parcela at zero, `first_installment` without `installments` (`needs installments`) or outside 1 to `installments`, `open_ended` with `repeat_months` or `installments` or on a `bill` entry, `repeat_every` without `repeat_months` or `open_ended` (`needs repeat_months`) or other than `month` with `installments` (`installments are monthly`), a date outside 2000 to 2100 or a series passing 2100 (`must keep every entry up to 2100`), a date before the opening date (`before-opening-date`), `fatura-paid` when a spend on a card lands in an already paid fatura (D30b), or `quota` when the entries would take the account past the account's 50,000 entries (SOL-137) */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description Rate limited with the account's write budget; wait `Retry-After` seconds */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-        };
-    };
-    delete_transactions: {
-        parameters: {
-            query: {
-                /**
-                 * @description `YYYY-MM` or `YYYY` (years 2000 to 2100), or `all`
-                 * @example 2026-11
-                 */
-                period: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Deleted the caller's entries dated in the period, bill payments and resgates included; nothing else changes */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DeletedTransactions"];
-                };
-            };
-            /** @description No `period`, or not `YYYY-MM`, `YYYY` or `all` */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description `insufficient-cofrinho` when the wipe would leave a cofrinho below zero on any day up to today, as a deposit a later resgate spent (D58); nothing is deleted */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description Rate limited with the account's write budget; wait `Retry-After` seconds */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-        };
-    };
-    count_transactions: {
-        parameters: {
-            query: {
-                /**
-                 * @description `YYYY-MM` or `YYYY` (years 2000 to 2100), or `all`
-                 * @example 2026-11
-                 */
-                period: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description The caller's entries dated in the period, bill payments and resgates included */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TransactionCount"];
-                };
-            };
-            /** @description No `period`, or not `YYYY-MM`, `YYYY` or `all` */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-        };
-    };
-    delete_transaction: {
-        parameters: {
-            query?: {
-                /** @description `following` also deletes the series' members dated after this one and closes an open series (D36); `all` deletes every member (D33) */
-                scope?: components["schemas"]["Scope"];
-            };
-            header?: never;
-            path: {
-                /** @description Transaction id */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Deleted */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description `scope` is not `this`, `following` or `all` */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description Missing or another user's */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description `archived-cofrinho`: the entry, or with `following` a later (with `all` any) series member, is a deposit into or a resgate from a deleted cofrinho; `fatura-paid`: the entry, or with `following` a later (with `all` any) series member, is a card spend of a paid fatura on its own card (D30b); `insufficient-cofrinho`: the deletion leaves a cofrinho below zero on any day up to today, as a deposit a later resgate spent (D58); nothing is deleted */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description Rate limited with the account's write budget; wait `Retry-After` seconds */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-        };
-    };
-    update_transaction: {
-        parameters: {
-            query?: {
-                /** @description `following` also writes the amount, kind, category and note onto the series' later members, the card only when the change sets a new card or kind (each member keeps its own otherwise), and a new day onto this and every later member, each in its own period; the period never spreads. `all` does the same for every member, earlier ones included (D33) */
-                scope?: components["schemas"]["Scope"];
-            };
-            header?: never;
-            path: {
-                /** @description Transaction id */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateTransaction"];
-            };
-        };
-        responses: {
-            /** @description The entry after the change, with the series' new total; absent fields stay as they are. `open_ended: true` opens the series (a standalone entry becomes its first member), grown on the next read; `open_ended: false` on an open member deletes the members after it and closes the series (D36); on a card, each grown member lands in the fatura of its own date and a series on an archived card stops growing (D28) */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Transaction"];
-                };
-            };
-            /** @description `scope` is not `this`, `following` or `all` */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description The entry is missing or another user's, or the new category is missing, archived or another user's */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description Same rules as create, on the entry after the change, `before-opening-date` included (an archived card it already carries stays allowed); with `repeat_months` or `open_ended`, `repeat-not-allowed-on-bill-payment` or `repeat-not-allowed-on-cofrinho-withdrawal` on an entry outside a series, `validation` on `repeat_months` outside 2..60, below this member's position or on a member of an open series (`an open series has no length; stop it instead`), on `date` when the series would pass 2100 (`must keep every entry up to 2100`); `validation` on `repeat_every` when it differs from a member's series step (`a series keeps its step`) or comes without `repeat_months` outside a series (`needs repeat_months`); with `following` or `all` on a series member, `before-opening-date` when the earliest moved member would land before the opening date, `validation` on `date` when the new date leaves this entry's month (`must stay in this entry's month when the series moves`), or on a weekly series its ISO week (`must stay in this entry's week when the series moves`), when two of the moved members share a month (`must not move a series with two entries in one month`) or a week (`must not move a series with two entries in one week`), or when a moved member would pass 2100 (`must keep every entry up to 2100`); `archived-cofrinho` when the entry, or with `following` a later (with `all` any) series member, is a deposit into or a resgate from a deleted cofrinho; `fatura-paid` when the amount, date or card changes on this entry or, with `following` a later (with `all` any) member, and its fatura on its own card is paid, or the change lands it in a paid fatura of the card it ends on, or `open_ended: false` would delete a later member of a paid fatura, or `open_ended: true` on a card would grow into a paid fatura (D30b); `validation` on `card_id` when `open_ended: true` meets an archived card; `quota` when `repeat_months` would take the account past the account's 50,000 entries (SOL-137); `future-resgate` when a resgate's date moves after today; `insufficient-cofrinho` when the change leaves a cofrinho, the old or the new category's, below zero on any day up to today (D58); nothing is written */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            /** @description Rate limited with the account's write budget; wait `Retry-After` seconds */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-        };
-    };
-}
+export type operations = Record<string, never>;
