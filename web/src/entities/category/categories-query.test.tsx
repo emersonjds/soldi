@@ -1,5 +1,6 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { act, waitFor } from "@testing-library/react";
+import { toast } from "sonner";
 import { describe, expect, it, vi } from "vitest";
 
 import { renderHookWithQuery } from "@/test/render";
@@ -147,5 +148,69 @@ describe("useArchiveCategory", () => {
     client.setQueryData(["cofrinhos"], {});
     await act(() => result.current.update.mutateAsync({ id: MERCADO.id, target: "100.00" }));
     expect(client.getQueryState(["cofrinhos"])?.isInvalidated).toBe(true);
+  });
+
+  it("sends the DELETE with keepalive so it survives the page closing", async () => {
+    const requests = stubApi({
+      "GET /api/categories": { status: 200, body: CATEGORIES },
+      [`DELETE /api/categories/${MERCADO.id}`]: { status: 204 },
+    });
+    const { result } = await loaded();
+
+    await act(() => result.current.archive.mutateAsync(MERCADO.id));
+
+    expect(requests.find((request) => request.method === "DELETE")?.keepalive).toBe(true);
+  });
+
+  it("refreshes the months, entries and reports the erased movements showed in, only on success", async () => {
+    stubApi({
+      "GET /api/categories": { status: 200, body: CATEGORIES },
+      [`DELETE /api/categories/${MERCADO.id}`]: { status: 204 },
+      [`DELETE /api/categories/${LUZ.id}`]: { status: 500, body: problem(500, "Falhou.") },
+    });
+    const { result, client } = await loaded();
+    const keys = ["month", "transactions", "report"];
+    const invalidated = () => keys.map((key) => client.getQueryState([key])?.isInvalidated);
+    const seed = () => {
+      for (const key of keys) client.setQueryData([key], {});
+    };
+
+    seed();
+    await act(() => result.current.archive.mutateAsync(LUZ.id).catch(() => undefined));
+    expect(invalidated()).toEqual([false, false, false]);
+    await act(() => result.current.archive.mutateAsync(MERCADO.id));
+    expect(invalidated()).toEqual([true, true, true]);
+  });
+
+  it("toasts a refusal from its own options, so it shows even with no caller left", async () => {
+    const error = vi.spyOn(toast, "error");
+    stubApi({
+      "GET /api/categories": { status: 200, body: CATEGORIES },
+      [`DELETE /api/categories/${MERCADO.id}`]: {
+        status: 422,
+        body: { ...problem(422, "Server words."), type: "urn:soldi:error:cofrinho-has-bill" },
+      },
+      [`DELETE /api/categories/${LUZ.id}`]: {
+        status: 422,
+        body: { ...problem(422, "Server words."), type: "urn:soldi:error:cofrinho-not-empty" },
+      },
+      [`DELETE /api/categories/${ALUGUEL.id}`]: { status: 500, body: problem(500, "Server words.") },
+    });
+    const { result } = renderHookWithQuery(() => ({
+      plain: useArchiveCategory(),
+      cofrinho: useArchiveCategory({ notEmpty: "Resgate tudo antes de excluir", failed: "Falhou o cofrinho." }),
+    }));
+
+    for (const id of [MERCADO.id, LUZ.id, ALUGUEL.id])
+      await act(() => result.current.plain.mutateAsync(id).catch(() => undefined));
+    await act(() => result.current.cofrinho.mutateAsync(ALUGUEL.id).catch(() => undefined));
+
+    expect(error.mock.calls.map(([message]) => message)).toEqual([
+      "Exclua a conta fixa que guarda neste cofrinho antes de excluí-lo.",
+      "Resgate tudo antes de excluir.",
+      "Não foi possível excluir a categoria.",
+      "Falhou o cofrinho.",
+    ]);
+    error.mockRestore();
   });
 });

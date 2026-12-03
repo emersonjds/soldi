@@ -1,6 +1,7 @@
 import { type QueryClient, queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 
-import { api, dataOrThrow, okOrThrow, type Schemas } from "@/shared/api/client";
+import { api, dataOrThrow, hasProblem, okOrThrow, problemMessage, type Schemas } from "@/shared/api/client";
 
 export const categoriesQuery = queryOptions({
   queryKey: ["categories"],
@@ -83,12 +84,23 @@ export const useUpdateCategory = () => {
   });
 };
 
-/** Archives the category with its subcategories; their entries keep them. */
-export const useArchiveCategory = () => {
+type ArchiveCopy = { notEmpty: string; failed: string };
+
+/**
+ * Archives the category with its subcategories; their entries keep them, but a cofrinho's are erased (D57).
+ * The refusal toast lives here, so it still shows after the screen that asked is gone.
+ */
+export const useArchiveCategory = (
+  copy: ArchiveCopy = { notEmpty: "Resgate tudo antes de excluir.", failed: "Não foi possível excluir a categoria." },
+) => {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: async (id: string) => okOrThrow(await api.DELETE("/api/categories/{id}", { params: { path: { id } } })),
-    onSettled: () => refresh(client),
+    // keepalive: the screen sends a pending delete as the page closes.
+    mutationFn: async (id: string) =>
+      okOrThrow(await api.DELETE("/api/categories/{id}", { params: { path: { id } }, keepalive: true })),
+    onError: (error) =>
+      toast.error(hasProblem(error, "cofrinho-not-empty") ? copy.notEmpty : (problemMessage(error) ?? copy.failed)),
+    onSettled: (_data, error) => refresh(client, error ? [] : ["month", "transactions", "report"]),
   });
 };
 

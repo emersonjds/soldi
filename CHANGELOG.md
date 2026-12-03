@@ -7,6 +7,10 @@ versions. This file covers the server and the web app together.
 
 ## [Unreleased]
 
+## 0.82.4
+
+- Deleting a cofrinho tells the truth: a delete still in its 5 s Desfazer window is sent when the tab is closed, hidden or left, a refusal shows its message even after leaving the screen, a cofrinho with a conta fixa is refused before the Desfazer toast, and Mês, Lançamentos and the reports drop the erased entries at once instead of up to 5 min later (SOL-196).
+
 ## 0.82.3
 
 - The auto-paid bills e2e waits for the unpay request to land before reloading, so it no longer fails now and then in CI (SOL-241).

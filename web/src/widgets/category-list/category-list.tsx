@@ -12,7 +12,7 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { categoriesQuery, ofKind, useArchiveCategory } from "@/entities/category/categories-query";
 import { CategorySheet, KIND_NAMES } from "@/entities/category/category-sheet";
 import { cn } from "@/lib/utils";
-import { hasProblem, problemMessage, type Schemas } from "@/shared/api/client";
+import type { Schemas } from "@/shared/api/client";
 import { plain } from "@/shared/lib/text";
 import { CategoryIcon, categoryBg } from "@/shared/ui/category-icon";
 import { PageError, SkeletonRows } from "@/shared/ui/page-state";
@@ -83,16 +83,7 @@ export const CategoryList = ({ kind, onKindChange }: ListProps) => {
     let undone = false;
     const commit = () => {
       if (undone) return;
-      archive.mutate(category.id, {
-        onError: (error) => {
-          restore(ids);
-          toast.error(
-            hasProblem(error, "cofrinho-not-empty")
-              ? "Resgate tudo antes de excluir."
-              : (problemMessage(error) ?? "Não foi possível excluir a categoria."),
-          );
-        },
-      });
+      archive.mutate(category.id, { onError: () => restore(ids) });
     };
     toast(deletedTitle(parent), {
       description: deletedDescription(children.length, parent),

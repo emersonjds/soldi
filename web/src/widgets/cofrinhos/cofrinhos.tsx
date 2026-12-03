@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { ArrowDownToLine, ArrowUpFromLine, LayoutGrid, List, ListFilter, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -14,6 +14,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useBills } from "@/entities/bill/bill-queries";
 import { useArchiveCategory, useCategories } from "@/entities/category/categories-query";
 import { CategorySheet } from "@/entities/category/category-sheet";
 import { type Cofrinho, useCofrinhos, useMovements } from "@/entities/cofrinho/cofrinho-queries";
@@ -21,7 +22,7 @@ import { TransactionSheet } from "@/features/add-transaction/transaction-sheet";
 import { EditBillSheet } from "@/features/edit-bill/edit-bill-sheet";
 import { WithdrawForm } from "@/features/withdraw-cofrinho/withdraw-form";
 import { cn } from "@/lib/utils";
-import { hasProblem, problemMessage, type Schemas } from "@/shared/api/client";
+import { problemCopy, type Schemas } from "@/shared/api/client";
 import { shortDay, todayISO } from "@/shared/lib/date";
 import { positiveAmount } from "@/shared/lib/money";
 import { cents } from "@/shared/lib/tier";
@@ -256,7 +257,28 @@ const GridControls = ({ filter, list, onFilter, onList }: ControlsProps) => {
 export const CofrinhosView = ({ month }: { month?: string }) => {
   const cofrinhos = useCofrinhos(month);
   const categories = useCategories("bill");
-  const archive = useArchiveCategory();
+  const archive = useArchiveCategory({
+    notEmpty: "Resgate tudo antes de excluir",
+    failed: "Não foi possível excluir o cofrinho.",
+  });
+  const bills = useBills();
+  const pending = useRef(new Map<string, () => void>());
+  // A delete waiting on Desfazer still leaves when the tab closes, hides or the route changes.
+  useEffect(() => {
+    const flush = () => {
+      for (const commit of pending.current.values()) commit();
+    };
+    const flushHidden = () => {
+      if (document.visibilityState === "hidden") flush();
+    };
+    window.addEventListener("pagehide", flush);
+    document.addEventListener("visibilitychange", flushHidden);
+    return () => {
+      window.removeEventListener("pagehide", flush);
+      document.removeEventListener("visibilitychange", flushHidden);
+      flush();
+    };
+  }, []);
   const [selectedId, setSelectedId] = useState<string>();
   const [withdrawing, setWithdrawing] = useState(false);
   const [saving, setSaving] = useState<Schemas["Category"]>();
@@ -312,28 +334,22 @@ export const CofrinhosView = ({ month }: { month?: string }) => {
   const archiveLater = (id: string, balance: string) => {
     setSelectedId(undefined);
     if (positiveAmount(balance)) return toast.error("Resgate tudo antes de excluir");
+    // A bill that only paid into the cofrinho is left to the server's 422.
+    if (bills.data?.some((bill) => bill.category_id === id)) return toast.error(problemCopy("cofrinho-has-bill"));
     const restore = () => setArchiving((current) => current.filter((each) => each !== id));
     setArchiving((current) => [...current, id]);
-    let undone = false;
     const commit = () => {
-      if (undone) return;
-      archive.mutate(id, {
-        onError: (error) => {
-          restore();
-          toast.error(
-            hasProblem(error, "cofrinho-not-empty")
-              ? "Resgate tudo antes de excluir"
-              : (problemMessage(error) ?? "Não foi possível excluir o cofrinho."),
-          );
-        },
-      });
+      if (!pending.current.delete(id)) return;
+      toast.dismiss(toastId);
+      archive.mutate(id, { onError: restore });
     };
-    toast("Cofrinho excluído", {
+    pending.current.set(id, commit);
+    const toastId = toast("Cofrinho excluído", {
       duration: 5000,
       action: {
         label: "Desfazer",
         onClick: () => {
-          undone = true;
+          pending.current.delete(id);
           restore();
         },
       },
